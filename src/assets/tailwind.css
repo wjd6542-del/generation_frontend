@@ -2,6 +2,21 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  :root {
+    --ink: #1b1714;
+    --ink-soft: #3a332b;
+    --hanji: #ece3cf;
+    --hanji-deep: #e2d4b6;
+    --seal: #b23a2e;
+    --gold: #a9852f;
+  }
+  html,
+  body {
+    font-family: "Noto Sans KR", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  }
+}
+
 @layer components {
   /* 공통 폼 필드 (input/select/textarea) - 높이 30px 통일 */
   .field {

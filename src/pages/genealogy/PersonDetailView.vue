@@ -15,9 +15,9 @@
         <dt class="text-gray-500">자(字)</dt><dd>{{ person.courtesy_name || '-' }}</dd>
         <dt class="text-gray-500">호(號)</dt><dd>{{ person.pen_name || '-' }}</dd>
         <dt class="text-gray-500">시호</dt><dd>{{ person.posthumous_name || '-' }}</dd>
-        <dt class="text-gray-500">관직</dt><dd>{{ person.office || '-' }}</dd>
+        <dt class="text-gray-500">파(派)</dt><dd>{{ person.branch?.name || '-' }}</dd>
         <dt class="text-gray-500">생년</dt><dd>{{ person.birth_year || '-' }}</dd>
-        <dt class="text-gray-500">몰년</dt><dd>{{ person.death_year || '-' }}</dd>
+        <dt class="text-gray-500">몰년(사망년)</dt><dd>{{ person.death_year || '-' }}</dd>
         <dt class="text-gray-500">묘소</dt><dd>{{ person.tomb || '-' }}</dd>
       </dl>
       <p v-if="person.bio" class="mt-2 text-sm whitespace-pre-wrap">{{ person.bio }}</p>

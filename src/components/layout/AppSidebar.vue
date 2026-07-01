@@ -45,6 +45,7 @@ const menus = [
   { label: "인물 검색", to: "/search", icon: "fa-magnifying-glass" },
   { label: "인물 등록", to: "/person/new", icon: "fa-user-plus" },
   { label: "마이페이지", to: "/mypage", icon: "fa-id-card" },
+  { label: "설정", to: "/settings", icon: "fa-gear" },
 ];
 
 const visibleMenus = computed(() => menus);

@@ -14,4 +14,8 @@ export const genealogyApi = {
   // tree
   subtree: (personId, up = 2, down = 2) => api.post("/tree/subtree", { personId, up, down }).then((r) => r.data),
   treeChildren: (personId) => api.post("/tree/children", { personId }).then((r) => r.data),
+  // branch (파)
+  branchList: (clan_id = 1) => api.post("/branch/list", { clan_id }).then((r) => r.data),
+  branchSave: (body) => api.post("/branch/save", body).then((r) => r.data),
+  branchDelete: (id) => api.post("/branch/delete", { id }).then((r) => r.data),
 };

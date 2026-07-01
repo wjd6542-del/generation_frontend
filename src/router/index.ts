@@ -14,6 +14,7 @@ import PersonDetailView from "@/pages/genealogy/PersonDetailView.vue";
 import PersonEditView from "@/pages/genealogy/PersonEditView.vue";
 import SearchView from "@/pages/genealogy/SearchView.vue";
 import MyPage from "@/pages/mypage/MyPage.vue";
+import SettingsView from "@/pages/settings/SettingsView.vue";
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -38,6 +39,7 @@ export const router = createRouter({
             { path: "person/:id", component: PersonDetailView, meta: { auth: true, title: "인물 상세" } },
             { path: "person/:id/edit", component: PersonEditView, meta: { auth: true, title: "인물 편집" } },
             { path: "mypage", component: MyPage, meta: { auth: true, title: "마이페이지" } },
+            { path: "settings", component: SettingsView, meta: { auth: true, title: "설정" } },
           ],
         },
       ],

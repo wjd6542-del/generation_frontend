@@ -55,13 +55,13 @@ export const CHINGA = {
 
 export const OEGA = {
   title: "외가(外家) 가족 호칭·촌수",
-  cols: 7,
+  cols: 5,
   nodes: [
-    // 중앙 직계 (col4)
-    { row: 1, col: 4, label: "외증조", sub: "외증조할아버지", chon: 3 },
-    { row: 2, col: 4, label: "외조", sub: "외할아버지", chon: 2 },
-    { row: 3, col: 4, label: "모", sub: "어머니", chon: 1 },
-    { row: 4, col: 4, label: "나", chon: null, me: true },
+    // 중앙 직계 (col3)
+    { row: 1, col: 3, label: "외증조", sub: "외증조할아버지", chon: 3 },
+    { row: 2, col: 3, label: "외조", sub: "외할아버지", chon: 2 },
+    { row: 3, col: 3, label: "모", sub: "어머니", chon: 1 },
+    { row: 4, col: 3, label: "나", chon: null, me: true },
 
     // col1 : 존이모 갈래
     { row: 2, col: 1, label: "존이모", chon: 4 },
@@ -76,18 +76,18 @@ export const OEGA = {
     { row: 5, col: 2, label: "이종질", sub: "사촌조카", chon: 5 },
     { row: 6, col: 2, label: "이재종손", chon: 6 },
 
-    // col5 : 외숙 갈래
-    { row: 3, col: 5, label: "외숙", sub: "외삼촌", chon: 3 },
-    { row: 4, col: 5, label: "외종형제", sub: "사촌", chon: 4 },
-    { row: 5, col: 5, label: "외종질", sub: "사촌조카", chon: 5 },
-    { row: 6, col: 5, label: "외재종손", chon: 6 },
+    // col4 : 외숙 갈래
+    { row: 3, col: 4, label: "외숙", sub: "외삼촌", chon: 3 },
+    { row: 4, col: 4, label: "외종형제", sub: "사촌", chon: 4 },
+    { row: 5, col: 4, label: "외종질", sub: "사촌조카", chon: 5 },
+    { row: 6, col: 4, label: "외재종손", chon: 6 },
 
-    // col6 : 외종조 갈래
-    { row: 2, col: 6, label: "외종조", chon: 4 },
-    { row: 3, col: 6, label: "외종숙", sub: "외당숙", chon: 5 },
-    { row: 4, col: 6, label: "외재종형제", chon: 6 },
-    { row: 5, col: 6, label: "외재종질", chon: 7 },
-    { row: 6, col: 6, label: "외삼종손", chon: 8 },
+    // col5 : 외종조 갈래
+    { row: 2, col: 5, label: "외종조", chon: 4 },
+    { row: 3, col: 5, label: "외종숙", sub: "외당숙", chon: 5 },
+    { row: 4, col: 5, label: "외재종형제", chon: 6 },
+    { row: 5, col: 5, label: "외재종질", chon: 7 },
+    { row: 6, col: 5, label: "외삼종손", chon: 8 },
   ],
 };
 

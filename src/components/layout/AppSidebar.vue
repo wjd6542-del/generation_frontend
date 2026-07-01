@@ -43,6 +43,7 @@ const menus = [
   { label: "대시보드", to: "/", icon: "fa-gauge-high", exact: true },
   { label: "계보도", to: "/tree", icon: "fa-sitemap" },
   { label: "인물 검색", to: "/search", icon: "fa-magnifying-glass" },
+  { label: "촌수 확인", to: "/kinship", icon: "fa-diagram-project" },
   { label: "인물 등록", to: "/person/new", icon: "fa-user-plus" },
   { label: "마이페이지", to: "/mypage", icon: "fa-id-card" },
   { label: "설정", to: "/settings", icon: "fa-gear" },

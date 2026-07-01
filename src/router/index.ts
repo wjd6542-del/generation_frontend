@@ -15,6 +15,7 @@ import PersonEditView from "@/pages/genealogy/PersonEditView.vue";
 import SearchView from "@/pages/genealogy/SearchView.vue";
 import MyPage from "@/pages/mypage/MyPage.vue";
 import SettingsView from "@/pages/settings/SettingsView.vue";
+import KinshipView from "@/pages/kinship/KinshipView.vue";
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -35,6 +36,7 @@ export const router = createRouter({
             { path: "", component: HomePage, meta: { auth: true, title: "대시보드" } },
             { path: "tree", component: GenealogyTreeView, meta: { auth: true, title: "계보도" } },
             { path: "search", component: SearchView, meta: { auth: true, title: "인물 검색" } },
+            { path: "kinship", component: KinshipView, meta: { auth: true, title: "촌수 확인" } },
             { path: "person/new", component: PersonEditView, meta: { auth: true, title: "인물 등록" } },
             { path: "person/:id", component: PersonDetailView, meta: { auth: true, title: "인물 상세" } },
             { path: "person/:id/edit", component: PersonEditView, meta: { auth: true, title: "인물 편집" } },

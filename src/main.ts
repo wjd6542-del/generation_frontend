@@ -11,6 +11,13 @@ import "vue-toastification/dist/index.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import "./assets/tailwind.css";
 
+import VueECharts from "vue-echarts";
+import * as echarts from "echarts/core";
+import { TreeChart } from "echarts/charts";
+import { TooltipComponent } from "echarts/components";
+import { CanvasRenderer } from "echarts/renderers";
+echarts.use([TreeChart, TooltipComponent, CanvasRenderer]);
+
 const app = createApp(App);
 
 app.use(pinia);
@@ -23,4 +30,5 @@ app.use(Toast, {
 });
 app.config.globalProperties.$toast = useToast();
 app.use(router);
+app.component("v-chart", VueECharts);
 app.mount("#app");

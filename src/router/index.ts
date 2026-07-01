@@ -9,6 +9,11 @@ import MainLayout from "@/layouts/MainLayout.vue";
 import LoginPage from "@/pages/auth/LoginPage.vue";
 import HomePage from "@/pages/home/HomePage.vue";
 
+import GenealogyTreeView from "@/pages/genealogy/GenealogyTreeView.vue";
+import PersonDetailView from "@/pages/genealogy/PersonDetailView.vue";
+import PersonEditView from "@/pages/genealogy/PersonEditView.vue";
+import SearchView from "@/pages/genealogy/SearchView.vue";
+
 export const router = createRouter({
   history: createWebHistory(),
   routes: [
@@ -26,6 +31,11 @@ export const router = createRouter({
           component: MainLayout,
           children: [
             { path: "", component: HomePage, meta: { auth: true } },
+            { path: "tree", component: GenealogyTreeView, meta: { auth: true } },
+            { path: "search", component: SearchView, meta: { auth: true } },
+            { path: "person/new", component: PersonEditView, meta: { auth: true } },
+            { path: "person/:id", component: PersonDetailView, meta: { auth: true } },
+            { path: "person/:id/edit", component: PersonEditView, meta: { auth: true } },
           ],
         },
       ],

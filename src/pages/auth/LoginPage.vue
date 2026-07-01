@@ -18,7 +18,7 @@
     <!-- 한지 위 로그인 폼 -->
     <section class="paper">
       <div class="card">
-        <p class="eyebrow">GENERATION · 族譜</p>
+        <p class="eyebrow">연생 · 連生</p>
         <h1 class="title">계보 시스템 로그인</h1>
         <p class="hint">문중 관리자 계정으로 입장하세요.</p>
 

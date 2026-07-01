@@ -1,30 +1,65 @@
 <template>
-  <div class="flex flex-col h-screen">
-    <header class="flex items-center gap-4 px-4 h-14 border-b bg-white">
-      <span class="font-bold">족보 시스템</span>
-      <nav class="flex gap-3 text-sm">
-        <router-link to="/tree" class="text-gray-700 hover:text-black">계보도</router-link>
-        <router-link to="/search" class="text-gray-700 hover:text-black">검색</router-link>
-        <router-link to="/person/new" class="text-gray-700 hover:text-black">인물 등록</router-link>
-      </nav>
-      <button class="ml-auto text-sm text-gray-600" @click="onLogout">로그아웃</button>
-    </header>
-    <main class="flex-1 overflow-auto p-4 bg-gray-50">
-      <router-view />
-    </main>
+  <div class="shell">
+    <div v-if="isMobile && open" class="backdrop" @click="open = false"></div>
+    <AppSidebar :open="open" :is-mobile="isMobile" @close="open = false" />
+    <div class="body">
+      <AppHeader @toggle="open = !open" />
+      <main class="content">
+        <div class="content-inner">
+          <router-view />
+        </div>
+      </main>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 // @ts-nocheck
-import { useAuthStore } from "@/stores/auth";
-import { useRouter } from "vue-router";
+import { ref, watch } from "vue";
+import { useMediaQuery } from "@vueuse/core";
+import AppSidebar from "@/components/layout/AppSidebar.vue";
+import AppHeader from "@/components/layout/AppHeader.vue";
 
-const auth = useAuthStore();
-const router = useRouter();
+const isMobile = useMediaQuery("(max-width: 860px)");
+const open = ref(!isMobile.value);
 
-function onLogout() {
-  auth.logout();
-  router.replace("/login");
-}
+// 모바일 전환 시 사이드바 자동 접기/펼치기
+watch(isMobile, (m) => {
+  open.value = !m;
+});
 </script>
+
+<style scoped>
+.shell {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+.body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.content {
+  flex: 1;
+  overflow: auto;
+  /* 한지 질감: 따뜻한 종이색 + 결(섬유)·얼룩을 옅게 겹쳐 */
+  background-color: var(--hanji);
+  background-image:
+    radial-gradient(120% 80% at 12% 0%, rgba(255, 252, 244, 0.55) 0%, transparent 45%),
+    radial-gradient(100% 90% at 100% 100%, rgba(200, 176, 128, 0.14) 0%, transparent 50%),
+    repeating-linear-gradient(97deg, rgba(120, 92, 42, 0.028) 0 2px, transparent 2px 6px),
+    repeating-linear-gradient(3deg, rgba(120, 92, 42, 0.022) 0 1px, transparent 1px 5px);
+}
+.content-inner {
+  padding: 1.5rem;
+  min-height: 100%;
+}
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgba(20, 16, 13, 0.45);
+}
+</style>

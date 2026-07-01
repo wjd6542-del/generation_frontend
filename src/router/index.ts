@@ -13,6 +13,7 @@ import GenealogyTreeView from "@/pages/genealogy/GenealogyTreeView.vue";
 import PersonDetailView from "@/pages/genealogy/PersonDetailView.vue";
 import PersonEditView from "@/pages/genealogy/PersonEditView.vue";
 import SearchView from "@/pages/genealogy/SearchView.vue";
+import MyPage from "@/pages/mypage/MyPage.vue";
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -30,12 +31,13 @@ export const router = createRouter({
           path: "",
           component: MainLayout,
           children: [
-            { path: "", component: HomePage, meta: { auth: true } },
-            { path: "tree", component: GenealogyTreeView, meta: { auth: true } },
-            { path: "search", component: SearchView, meta: { auth: true } },
-            { path: "person/new", component: PersonEditView, meta: { auth: true } },
-            { path: "person/:id", component: PersonDetailView, meta: { auth: true } },
-            { path: "person/:id/edit", component: PersonEditView, meta: { auth: true } },
+            { path: "", component: HomePage, meta: { auth: true, title: "홈" } },
+            { path: "tree", component: GenealogyTreeView, meta: { auth: true, title: "계보도" } },
+            { path: "search", component: SearchView, meta: { auth: true, title: "인물 검색" } },
+            { path: "person/new", component: PersonEditView, meta: { auth: true, title: "인물 등록" } },
+            { path: "person/:id", component: PersonDetailView, meta: { auth: true, title: "인물 상세" } },
+            { path: "person/:id/edit", component: PersonEditView, meta: { auth: true, title: "인물 편집" } },
+            { path: "mypage", component: MyPage, meta: { auth: true, title: "마이페이지" } },
           ],
         },
       ],

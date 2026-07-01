@@ -1,57 +1,90 @@
 <template>
-  <div class="max-w-2xl mx-auto space-y-4">
-    <h1 class="text-xl font-bold">{{ isNew ? '인물 등록' : '인물 편집' }}</h1>
-    <form class="bg-white border rounded p-4 grid grid-cols-2 gap-3" @submit.prevent="onSave">
-      <BaseInput v-model="form.name" label="이름" required />
-      <BaseInput v-model="form.name_hanja" label="한자" />
-      <div>
-        <label class="block text-[11px] font-semibold text-slate-600 mb-1">성별</label>
-        <SearchSelect v-model="form.gender" :options="genderOptions" />
+  <div class="editpage">
+    <header class="phead">
+      <p class="eyebrow">연생 · 인물</p>
+      <h1 class="ttl">{{ isNew ? "인물 등록" : "인물 편집" }}</h1>
+    </header>
+
+    <form class="card" @submit.prevent="onSave">
+      <div class="sec">
+        <h2 class="sh">기본</h2>
+        <div class="grid">
+          <BaseInput v-model="form.name" label="이름" required />
+          <BaseInput v-model="form.name_hanja" label="한자" />
+          <div class="fld">
+            <label class="lbl">성별</label>
+            <SearchSelect v-model="form.gender" :options="genderOptions" />
+          </div>
+          <BaseInput v-model.number="form.generation" label="세대(대수)" type="number" />
+          <BaseInput v-model.number="form.sib_order" label="형제 순서" type="number" />
+          <label class="fld toggle">
+            <span class="lbl">부계 구성원</span>
+            <span class="sw" :class="{ on: form.is_lineage }" @click="form.is_lineage = !form.is_lineage">
+              <span class="knob"></span>
+            </span>
+            <span class="sw-hint">{{ form.is_lineage ? "성씨 구성원" : "배우자 등" }}</span>
+          </label>
+        </div>
       </div>
-      <BaseInput v-model.number="form.generation" label="세대(대수)" type="number" />
-      <div>
-        <label class="block text-[11px] font-semibold text-slate-600 mb-1">부친</label>
-        <SearchSelect v-model="form.father_id" :options="personOptions" placeholder="부친 검색·선택" />
+
+      <div class="sec">
+        <h2 class="sh">계보</h2>
+        <div class="grid">
+          <div class="fld">
+            <label class="lbl">부친</label>
+            <SearchSelect v-model="form.father_id" :options="personOptions" placeholder="부친 검색·선택" />
+          </div>
+          <div class="fld">
+            <label class="lbl">모친</label>
+            <SearchSelect v-model="form.mother_id" :options="personOptions" placeholder="모친 검색·선택" />
+          </div>
+          <div class="fld col2">
+            <label class="lbl">파(派)</label>
+            <SearchSelect v-model="form.branch_id" :options="branchOptions" placeholder="파 선택 (설정에서 등록)" />
+          </div>
+        </div>
       </div>
-      <div>
-        <label class="block text-[11px] font-semibold text-slate-600 mb-1">모친</label>
-        <SearchSelect v-model="form.mother_id" :options="personOptions" placeholder="모친 검색·선택" />
+
+      <div class="sec">
+        <h2 class="sh">생몰 · 약력</h2>
+        <div class="grid">
+          <BaseInput v-model.number="form.birth_year" label="생년" type="number" />
+          <BaseInput v-model.number="form.death_year" label="몰년(사망년)" type="number" />
+          <div class="fld col2">
+            <label class="lbl">약력</label>
+            <textarea v-model="form.bio" rows="3" class="ta" placeholder="생애·행적 등"></textarea>
+          </div>
+        </div>
       </div>
-      <BaseInput v-model.number="form.sib_order" label="형제 순서" type="number" />
-      <BaseInput v-model.number="form.birth_year" label="생년" type="number" />
-      <BaseInput v-model.number="form.death_year" label="몰년(사망년)" type="number" />
-      <div class="col-span-2">
-        <label class="block text-[11px] font-semibold text-slate-600 mb-1">파(派)</label>
-        <SearchSelect v-model="form.branch_id" :options="branchOptions" placeholder="파 선택 (설정에서 등록)" />
-      </div>
-      <label class="text-sm col-span-2 flex items-center gap-2"><input v-model="form.is_lineage" type="checkbox" /> 부계 구성원(해제 시 배우자 등)</label>
-      <label class="text-sm col-span-2">약력<textarea v-model="form.bio" rows="3" class="w-full border rounded px-2 py-1"></textarea></label>
-      <div class="col-span-2 flex gap-2 items-center">
-        <button type="submit" class="px-3 py-1.5 bg-gray-800 text-white rounded">{{ isNew ? '등록' : '저장' }}</button>
-        <router-link v-if="!isNew" :to="`/person/${id}`" class="px-3 py-1.5 border rounded">상세</router-link>
-        <span v-if="msg" class="text-sm" :class="msgErr ? 'text-red-500' : 'text-green-600'">{{ msg }}</span>
+
+      <div class="actions">
+        <button type="submit" class="btn primary">{{ isNew ? "등록" : "저장" }}</button>
+        <router-link v-if="!isNew" :to="`/person/${id}`" class="btn ghost">상세 보기</router-link>
+        <span v-if="msg" class="msg" :class="{ err: msgErr }">{{ msg }}</span>
       </div>
     </form>
 
-    <section v-if="!isNew" class="bg-white border rounded p-4">
-      <h2 class="font-semibold mb-2">배우자</h2>
-      <ul class="text-sm space-y-1 mb-3">
-        <li v-for="m in marriages" :key="m.id" class="flex items-center gap-2">
-          <span class="text-gray-500">{{ m.type || ('제'+m.order) }}</span><span>{{ m.spouse?.name }}</span>
-          <button class="text-red-500 text-xs" @click="removeMarriage(m.id)">삭제</button>
+    <section v-if="!isNew" class="card spouse">
+      <h2 class="sh">배우자</h2>
+      <ul class="slist">
+        <li v-for="m in marriages" :key="m.id" class="srow">
+          <span class="stype">{{ m.type || ("제" + m.order) }}</span>
+          <span class="sname">{{ m.spouse?.name }}</span>
+          <button class="sdel" @click="removeMarriage(m.id)" title="삭제"><i class="fa-solid fa-xmark"></i></button>
         </li>
-        <li v-if="!marriages.length" class="text-gray-400">없음</li>
+        <li v-if="!marriages.length" class="sempty">등록된 배우자가 없습니다.</li>
       </ul>
-      <div class="grid grid-cols-4 gap-2 items-end">
-        <div class="col-span-2">
-          <label class="block text-[11px] font-semibold text-slate-600 mb-1">배우자 인물</label>
+
+      <div class="addrow">
+        <div class="fld grow">
+          <label class="lbl">배우자 인물</label>
           <SearchSelect v-model="newSpouse.spouse_id" :options="personOptions" placeholder="배우자 검색·선택" />
         </div>
         <BaseInput v-model.number="newSpouse.order" label="순서" type="number" />
-        <BaseInput v-model="newSpouse.type" label="구분(정실/계배)" />
-        <button class="col-span-4 justify-self-start px-3 py-1.5 text-sm bg-gray-700 text-white rounded" @click="addMarriage">배우자 추가</button>
+        <BaseInput v-model="newSpouse.type" label="구분" placeholder="정실/계배" />
+        <button class="btn primary sm" @click="addMarriage">추가</button>
       </div>
-      <p class="text-xs text-gray-400 mt-1">배우자로 지정할 인물이 목록에 없으면 먼저 '인물 등록'(구성원 체크 해제)으로 만드세요.</p>
+      <p class="tip">목록에 없으면 먼저 '인물 등록'(부계 구성원 해제)으로 배우자를 만드세요.</p>
     </section>
   </div>
 </template>
@@ -131,3 +164,113 @@ async function removeMarriage(mid) {
 onMounted(loadPerson);
 watch(() => route.params.id, loadPerson);
 </script>
+
+<style scoped>
+.editpage { max-width: 720px; margin: 0 auto; }
+.phead { margin-bottom: 1.1rem; }
+.eyebrow { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.2em; color: var(--seal); }
+.ttl { font-family: "Noto Serif KR", serif; font-size: 1.6rem; font-weight: 700; color: var(--ink); margin-top: 0.25rem; }
+
+.card {
+  background: #fffdf7;
+  border: 1px solid #e6d9bd;
+  border-radius: 16px;
+  padding: 1.4rem;
+  box-shadow: 0 6px 18px rgba(120, 92, 42, 0.07);
+  margin-bottom: 1rem;
+}
+.sec + .sec { margin-top: 1.4rem; padding-top: 1.4rem; border-top: 1px dashed #e6d9bd; }
+.sh {
+  font-family: "Noto Serif KR", serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--seal);
+  margin-bottom: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.sh::before { content: ""; width: 4px; height: 14px; border-radius: 2px; background: var(--seal); display: inline-block; }
+
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem 1rem; }
+.fld { display: block; }
+.col2 { grid-column: 1 / -1; }
+.lbl { display: block; font-size: 0.72rem; font-weight: 700; color: #7a6e5c; margin-bottom: 0.4rem; }
+
+.ta {
+  width: 100%;
+  padding: 0.6rem 0.7rem;
+  font-size: 0.9rem;
+  color: var(--ink);
+  background: #fffef9;
+  border: 1px solid #cdbf9f;
+  border-radius: 10px;
+  outline: none;
+  resize: vertical;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.ta:focus { border-color: var(--seal); box-shadow: 0 0 0 3px rgba(178, 58, 46, 0.13); }
+
+/* 토글 */
+.toggle { display: flex; align-items: center; gap: 0.6rem; }
+.toggle .lbl { margin-bottom: 0; }
+.sw {
+  width: 44px; height: 24px; border-radius: 999px; background: #d8cbaf; position: relative;
+  cursor: pointer; transition: background 0.18s; flex-shrink: 0;
+}
+.sw.on { background: var(--seal); }
+.sw .knob {
+  position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); transition: transform 0.18s;
+}
+.sw.on .knob { transform: translateX(20px); }
+.sw-hint { font-size: 0.78rem; color: #8a7d68; }
+
+.actions { display: flex; align-items: center; gap: 0.7rem; margin-top: 1.4rem; }
+.btn {
+  height: 42px; padding: 0 1.3rem; border-radius: 10px; font-weight: 700; font-size: 0.9rem;
+  display: inline-flex; align-items: center; text-decoration: none; cursor: pointer;
+  border: 1px solid transparent; transition: filter 0.15s, background 0.15s, transform 0.08s;
+}
+.btn.sm { height: 38px; padding: 0 1rem; font-size: 0.84rem; }
+.btn.primary {
+  color: #fdefe2; background: linear-gradient(180deg, #bd4133, var(--seal) 55%, #9c2c22); border-color: #8e2a20;
+}
+.btn.primary:hover { filter: brightness(1.05); }
+.btn.primary:active { transform: translateY(1px); }
+.btn.ghost { color: #6f6455; background: #f4ead6; border-color: #ddceb0; }
+.btn.ghost:hover { background: #ece0c6; }
+.msg { font-size: 0.85rem; font-weight: 600; color: #2e7d43; }
+.msg.err { color: var(--seal); }
+
+/* 배우자 */
+.spouse .sh { color: var(--ink); }
+.spouse .sh::before { background: var(--gold); }
+.slist { margin-bottom: 1rem; }
+.srow {
+  display: flex; align-items: center; gap: 0.7rem; padding: 0.55rem 0.2rem;
+  border-bottom: 1px solid #efe6d2;
+}
+.srow:last-child { border-bottom: none; }
+.stype {
+  font-size: 0.72rem; font-weight: 700; color: var(--seal);
+  background: rgba(178, 58, 46, 0.1); padding: 0.1rem 0.5rem; border-radius: 999px;
+}
+.sname { font-weight: 600; color: var(--ink); }
+.sdel { margin-left: auto; width: 26px; height: 26px; border-radius: 7px; color: #b98; }
+.sdel:hover { background: rgba(178, 58, 46, 0.1); color: var(--seal); }
+.sempty { color: #a2957f; font-size: 0.85rem; padding: 0.4rem 0.2rem; }
+
+.addrow {
+  display: grid; grid-template-columns: 2fr 0.8fr 1fr auto; gap: 0.6rem; align-items: end;
+  padding-top: 1rem; border-top: 1px dashed #e6d9bd;
+}
+.addrow .grow { grid-column: auto; }
+.tip { font-size: 0.74rem; color: #a2957f; margin-top: 0.6rem; }
+
+@media (max-width: 640px) {
+  .grid { grid-template-columns: 1fr; }
+  .addrow { grid-template-columns: 1fr 1fr; }
+  .addrow .grow { grid-column: 1 / -1; }
+}
+</style>

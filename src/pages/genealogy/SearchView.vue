@@ -66,6 +66,7 @@ import { ref, reactive, computed, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { useToast } from "vue-toastification";
 import BaseInput from "@/components/base/BaseInput.vue";
+import { alertStore } from "@/plugins/alert.store";
 import { genealogyApi } from "@/api/genealogy";
 
 const router = useRouter();
@@ -112,7 +113,8 @@ function goPage(p) {
 function goDetail(row) { if (row?.id) router.push(`/person/${row.id}`); }
 
 async function onDelete(row) {
-  if (!window.confirm(`'${row.name}' 인물을 삭제할까요?`)) return;
+  const ok = await alertStore.openConfirm(`'${row.name}' 인물을 삭제할까요?`, "인물 삭제", "danger");
+  if (!ok) return;
   try {
     await genealogyApi.personDelete(row.id);
     toast.success("삭제되었습니다.");

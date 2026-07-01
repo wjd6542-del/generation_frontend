@@ -18,8 +18,11 @@ import { TooltipComponent } from "echarts/components";
 import { CanvasRenderer } from "echarts/renderers";
 echarts.use([TreeChart, TooltipComponent, CanvasRenderer]);
 
+import AlertPlugin from "@/plugins/alert.plugin";
+
 const app = createApp(App);
 
+app.use(AlertPlugin);
 app.use(pinia);
 pinia.use(piniaPluginPersistedstate);
 app.use(Toast, {

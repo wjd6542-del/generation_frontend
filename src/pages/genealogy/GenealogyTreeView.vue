@@ -165,11 +165,21 @@ function addSpouse() {
 }
 
 function reload() { if (store.centerId) loadFor(store.centerId); }
+
+// 기본 중심 인물: 쿼리 center → 없으면 DB의 첫 인물(가장 낮은 대손)
+async function pickDefaultCenter() {
+  const res = await genealogyApi.personList({ size: 1 });
+  if (res.rows?.length) {
+    router.replace({ path: "/tree", query: { center: res.rows[0].id } });
+    loadFor(res.rows[0].id);
+  } else {
+    toast.info("등록된 인물이 없습니다. 인물을 먼저 등록하세요.");
+  }
+}
 onMounted(async () => {
   const center = route.query.center;
   if (center) return loadFor(center);
-  const res = await genealogyApi.personList({ name: "김시조", size: 1 });
-  if (res.rows?.length) { router.replace({ path: "/tree", query: { center: res.rows[0].id } }); loadFor(res.rows[0].id); }
+  await pickDefaultCenter();
 });
 </script>
 

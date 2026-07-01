@@ -7,22 +7,16 @@
     </header>
 
     <div class="switch">
-      <button class="sw" :class="{ on: tab === 0 }" @click="setTab(0)">친가</button>
-      <button class="sw" :class="{ on: tab === 1 }" @click="setTab(1)">외가</button>
+      <button class="sw" :class="{ on: tab === 0 }" @click="tab = 0">친가</button>
+      <button class="sw" :class="{ on: tab === 1 }" @click="tab = 1">외가</button>
     </div>
 
     <div class="chart">
       <h2 class="ct">{{ chart.title }}</h2>
-      <div ref="gridEl" class="grid" :style="gridStyle">
-        <!-- 연결선 -->
-        <svg class="links" :viewBox="`0 0 ${size.w} ${size.h}`" preserveAspectRatio="none">
-          <path v-for="(d, i) in linkPaths" :key="i" :d="d" class="link" />
-        </svg>
-        <!-- 노드 -->
+      <div class="grid" :style="gridStyle">
         <div
           v-for="n in chart.nodes"
           :key="n.row + '-' + n.col"
-          :ref="(el) => setCell(n.row + '-' + n.col, el)"
           class="cell"
           :style="{ gridRow: n.row, gridColumn: n.col }"
         >
@@ -40,77 +34,12 @@
 
 <script setup lang="ts">
 // @ts-nocheck
-import { ref, computed, reactive, nextTick, onMounted, onBeforeUnmount, watch } from "vue";
+import { ref, computed } from "vue";
 import { KINSHIP } from "@/data/kinship";
 
 const tab = ref(0);
 const chart = computed(() => KINSHIP[tab.value]);
-const gridStyle = computed(() => ({
-  gridTemplateColumns: `repeat(${chart.value.cols}, 1fr)`,
-}));
-
-const gridEl = ref(null);
-const cells = new Map();
-function setCell(key, el) {
-  if (el) cells.set(key, el);
-  else cells.delete(key);
-}
-
-const size = reactive({ w: 1000, h: 600 });
-const positions = ref({});
-
-function measure() {
-  const g = gridEl.value;
-  if (!g) return;
-  const gr = g.getBoundingClientRect();
-  size.w = gr.width;
-  size.h = gr.height;
-  const pos = {};
-  for (const [key, el] of cells) {
-    const dot = el.querySelector(".dot");
-    const r = (dot || el).getBoundingClientRect();
-    pos[key] = {
-      cx: r.left + r.width / 2 - gr.left,
-      top: r.top - gr.top,
-      bottom: r.bottom - gr.top,
-    };
-  }
-  positions.value = pos;
-}
-
-const linkPaths = computed(() => {
-  const pos = positions.value;
-  const out = [];
-  for (const [from, to] of chart.value.edges || []) {
-    const p = pos[from];
-    const c = pos[to];
-    if (!p || !c) continue;
-    const midY = (p.bottom + c.top) / 2;
-    out.push(`M ${p.cx} ${p.bottom} V ${midY} H ${c.cx} V ${c.top}`);
-  }
-  return out;
-});
-
-async function remeasure() {
-  await nextTick();
-  measure();
-  // 폰트/레이아웃 안정화 후 한 번 더
-  requestAnimationFrame(measure);
-}
-function setTab(t) { tab.value = t; }
-watch(tab, remeasure);
-
-let ro;
-onMounted(() => {
-  remeasure();
-  ro = new ResizeObserver(measure);
-  if (gridEl.value) ro.observe(gridEl.value);
-  window.addEventListener("resize", measure);
-});
-onBeforeUnmount(() => {
-  if (ro) ro.disconnect();
-  window.removeEventListener("resize", measure);
-});
+const gridStyle = computed(() => ({ gridTemplateColumns: `repeat(${chart.value.cols}, 1fr)` }));
 
 const PALETTE = ["#e0b13a", "#e08a3a", "#c0553a", "#4f8a5a", "#3f6ea5", "#6a53a5", "#8a4a86"];
 function dotColor(chon) {
@@ -141,25 +70,13 @@ function dotColor(chon) {
 }
 .ct { font-family: "Noto Serif KR", serif; font-weight: 700; color: var(--ink); text-align: center; margin-bottom: 1.4rem; }
 .grid {
-  position: relative;
   display: grid;
-  gap: 1.6rem 0.5rem;
+  gap: 1.5rem 0.5rem;
   min-width: 760px;
   justify-items: center;
   align-items: start;
 }
-.links {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 0;
-}
-.link { fill: none; stroke: #cbb894; stroke-width: 1.5; }
 .cell {
-  position: relative;
-  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;

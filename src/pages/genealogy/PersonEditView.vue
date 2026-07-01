@@ -15,7 +15,7 @@
             <label class="lbl">성별</label>
             <SearchSelect v-model="form.gender" :options="genderOptions" />
           </div>
-          <BaseInput v-model.number="form.generation" label="세대(대수)" type="number" />
+          <BaseInput v-model.number="form.generation" label="대손(代孫)" type="number" placeholder="시조 기준 몇 대손" />
           <BaseInput v-model.number="form.sib_order" label="형제 순서" type="number" />
           <label class="fld toggle">
             <span class="lbl">부계 구성원</span>
@@ -116,18 +116,29 @@ const form = reactive({
 const msg = ref(""); const msgErr = ref(false);
 const marriages = ref([]);
 const newSpouse = reactive({ spouse_id: null, order: 1, type: "" });
+// 트리에서 "배우자 등록"으로 진입한 경우 대상 구성원 id
+const spouseOf = ref(null);
+
+// 트리에서 넘어온 컨텍스트(자녀/배우자 등록)를 폼에 반영
+function applyQueryPrefill() {
+  const q = route.query;
+  if (q.father_id) form.father_id = Number(q.father_id);
+  if (q.gen) form.generation = Number(q.gen);
+  if (q.spouse_of) { spouseOf.value = Number(q.spouse_of); form.is_lineage = false; }
+  if (q.lineage === "0") form.is_lineage = false;
+}
 
 async function loadOptions() {
   const [pl, bl] = await Promise.all([
     genealogyApi.personList({ clan_id: 1, size: 200 }),
     genealogyApi.branchList(1),
   ]);
-  personOptions.value = (pl.rows || []).map((p) => ({ value: p.id, label: `${p.name}${p.generation ? " (" + p.generation + "세)" : ""}` }));
+  personOptions.value = (pl.rows || []).map((p) => ({ value: p.id, label: `${p.name}${p.generation ? " (" + p.generation + "대손)" : ""}` }));
   branchOptions.value = (bl || []).map((b) => ({ value: b.id, label: b.name }));
 }
 async function loadPerson() {
   await loadOptions();
-  if (isNew.value) return;
+  if (isNew.value) { applyQueryPrefill(); return; }
   const p = await genealogyApi.personGet(Number(id.value));
   Object.assign(form, {
     clan_id: p.clan_id, name: p.name, name_hanja: p.name_hanja, gender: p.gender, is_lineage: p.is_lineage,
@@ -145,6 +156,12 @@ async function onSave() {
     }
     if (!isNew.value) body.id = Number(id.value);
     const saved = await genealogyApi.personSave(body);
+    // 트리에서 "배우자 등록"으로 진입 → 저장한 인물을 대상 구성원의 배우자로 연결
+    if (isNew.value && spouseOf.value) {
+      await genealogyApi.marriageSave({ member_id: spouseOf.value, spouse_id: saved.id, order: 1 });
+      toast.success("배우자가 등록되었습니다.");
+      return router.replace(`/person/${spouseOf.value}`);
+    }
     toast.success("저장되었습니다.");
     if (isNew.value) router.replace(`/person/${saved.id}/edit`); else await loadPerson();
   } catch (e) { msg.value = e?.message || "저장 실패"; msgErr.value = true; }

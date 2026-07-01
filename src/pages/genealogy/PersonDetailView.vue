@@ -2,7 +2,7 @@
   <div class="max-w-3xl mx-auto space-y-4" v-if="person">
     <div class="flex items-center gap-2">
       <h1 class="text-xl font-bold">{{ person.name }} <span class="text-gray-400 text-base">{{ person.name_hanja }}</span></h1>
-      <span v-if="person.generation" class="text-sm text-gray-500">{{ person.generation }}세</span>
+      <span v-if="person.generation" class="text-sm text-gray-500">{{ person.generation }}대손</span>
       <div class="ml-auto flex gap-2">
         <router-link :to="`/tree?center=${person.id}`" class="px-2 py-1 text-sm border rounded">계보도에서 보기</router-link>
         <router-link :to="`/person/${person.id}/edit`" class="px-2 py-1 text-sm bg-gray-800 text-white rounded">편집</router-link>

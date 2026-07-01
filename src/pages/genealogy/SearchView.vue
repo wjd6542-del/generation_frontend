@@ -10,7 +10,7 @@
 
     <div class="bar">
       <div class="f-name"><BaseInput v-model="q.name" label="이름" placeholder="이름 또는 한자" @keyup.enter="search" /></div>
-      <div class="f-gen"><BaseInput v-model.number="q.generation" label="세대" type="number" placeholder="예: 3" @keyup.enter="search" /></div>
+      <div class="f-gen"><BaseInput v-model.number="q.generation" label="대손" type="number" placeholder="예: 3" @keyup.enter="search" /></div>
       <button class="go" @click="search">검색</button>
     </div>
 
@@ -23,7 +23,7 @@
           <span class="gchip" :class="value === 'M' ? 'm' : 'f'">{{ value === 'M' ? '남' : '여' }}</span>
         </template>
         <template #generation="{ value }">
-          <span v-if="value" class="gen">{{ value }}세</span><span v-else class="dash">-</span>
+          <span v-if="value" class="gen">{{ value }}대손</span><span v-else class="dash">-</span>
         </template>
       </BaseTable>
     </div>
@@ -47,7 +47,7 @@ const loading = ref(false);
 const columns = [
   { key: "name", label: "이름", sortable: true },
   { key: "name_hanja", label: "한자" },
-  { key: "generation", label: "세", sortable: true, width: "90px", align: "center" },
+  { key: "generation", label: "대손", sortable: true, width: "90px", align: "center" },
   { key: "gender", label: "성별", width: "90px", align: "center" },
   { key: "birth_year", label: "생년", width: "110px", align: "center" },
   { key: "death_year", label: "몰년", width: "110px", align: "center" },

@@ -40,7 +40,7 @@ const route = useRoute();
 const auth = useAuthStore();
 
 const menus = [
-  { label: "홈", to: "/", icon: "fa-house", exact: true },
+  { label: "대시보드", to: "/", icon: "fa-gauge-high", exact: true },
   { label: "계보도", to: "/tree", icon: "fa-sitemap" },
   { label: "인물 검색", to: "/search", icon: "fa-magnifying-glass" },
   { label: "인물 등록", to: "/person/new", icon: "fa-user-plus" },

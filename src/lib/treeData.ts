@@ -9,6 +9,24 @@ export function toEchartsTree(nodes, edges, centerId) {
     childrenOf.get(e.from).push(e.to);
     if (byId.has(e.from)) hasParentInSet.add(e.to);
   }
+  const CARD = {
+    color: "#fffdf7",
+    borderColor: "#d7c8a6",
+    borderWidth: 1,
+    borderRadius: 9,
+    shadowBlur: 10,
+    shadowColor: "rgba(27,23,20,0.12)",
+    shadowOffsetY: 3,
+  };
+  const CENTER = {
+    color: "#fbefe3",
+    borderColor: "#b23a2e",
+    borderWidth: 2,
+    borderRadius: 9,
+    shadowBlur: 14,
+    shadowColor: "rgba(178,58,46,0.28)",
+    shadowOffsetY: 3,
+  };
   const build = (id) => {
     const n = byId.get(id);
     const kids = (childrenOf.get(id) || []).filter((cid) => byId.has(cid)).map(build);
@@ -16,13 +34,23 @@ export function toEchartsTree(nodes, edges, centerId) {
       name: n.name,
       person_id: n.id,
       member_name: n.name,
+      generation: n.generation,
       spouses: n.spouses || [],
       has_more_children: n.has_more_children,
-      itemStyle: n.id === centerId ? { borderColor: "#2563eb", borderWidth: 2 } : {},
+      itemStyle: n.id === centerId ? CENTER : CARD,
       children: kids,
     };
   };
   const roots = nodes.filter((n) => !hasParentInSet.has(n.id)).map((n) => build(n.id));
   if (roots.length === 1) return roots;
-  return [{ name: "족보", person_id: null, member_name: "족보", spouses: [], children: roots }];
+  return [
+    {
+      name: "족보",
+      person_id: null,
+      member_name: "족보",
+      spouses: [],
+      itemStyle: { color: "#241f1a", borderColor: "#241f1a", borderRadius: 9 },
+      children: roots,
+    },
+  ];
 }

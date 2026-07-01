@@ -31,7 +31,7 @@ export const router = createRouter({
           path: "",
           component: MainLayout,
           children: [
-            { path: "", component: HomePage, meta: { auth: true, title: "홈" } },
+            { path: "", component: HomePage, meta: { auth: true, title: "대시보드" } },
             { path: "tree", component: GenealogyTreeView, meta: { auth: true, title: "계보도" } },
             { path: "search", component: SearchView, meta: { auth: true, title: "인물 검색" } },
             { path: "person/new", component: PersonEditView, meta: { auth: true, title: "인물 등록" } },

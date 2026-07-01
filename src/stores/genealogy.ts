@@ -5,8 +5,9 @@ import { genealogyApi } from "@/api/genealogy";
 export const useGenealogyStore = defineStore("genealogy", {
   state: () => ({
     centerId: null,
-    up: 2,
-    down: 2,
+    // 총 1만 미만 → 전체 계보를 한 번에 표시(실질 무제한)
+    up: 100,
+    down: 100,
     subtree: { nodes: [], edges: [] },
     loading: false,
   }),

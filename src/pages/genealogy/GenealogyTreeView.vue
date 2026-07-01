@@ -6,7 +6,7 @@
       </div>
       <button class="btn primary" @click="onLookup">중심 이동</button>
       <button class="btn" @click="reload">새로고침</button>
-      <span class="gen">위 {{ store.up }}대 · 아래 {{ store.down }}대</span>
+      <span class="gen">전체 계보 · {{ store.subtree.nodes.length }}명</span>
       <span v-if="store.loading" class="loading">불러오는 중…</span>
       <span class="hint">노드를 클릭해 인물을 선택하세요 · 휠로 확대, 드래그로 이동</span>
     </div>

@@ -1,0 +1,140 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  /* 공통 폼 필드 (input/select/textarea) - 높이 30px 통일 */
+  .field {
+    @apply w-full h-[30px] px-2.5 text-xs bg-white border border-slate-300 rounded-md
+           transition outline-none
+           focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500
+           disabled:bg-slate-100 disabled:cursor-not-allowed;
+  }
+  /* textarea 등 높이 고정이 곤란한 경우 */
+  .field-auto {
+    @apply w-full min-h-[30px] px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md
+           transition outline-none
+           focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500
+           disabled:bg-slate-100 disabled:cursor-not-allowed;
+  }
+  .field-xs {
+    @apply h-[26px] px-2 text-[11px];
+  }
+
+  /* 셀 내부 인풋 (테이블/목록용) */
+  .cell-input {
+    @apply w-full px-2 py-1 text-xs bg-white border border-slate-200 rounded-md
+           outline-none transition
+           focus:ring-2 focus:ring-blue-500/15 focus:border-blue-500
+           placeholder:text-slate-300;
+  }
+
+  /* 공통 버튼 베이스 */
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs
+           font-semibold rounded-md border border-slate-200 bg-white text-slate-700
+           transition active:scale-[0.98]
+           hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-xs {
+    @apply px-2 py-1 text-[11px] gap-1;
+  }
+  .btn-primary {
+    @apply bg-blue-600 border-blue-600 text-white hover:bg-blue-700;
+  }
+  .btn-danger {
+    @apply bg-red-500 border-red-500 text-white hover:bg-red-600;
+  }
+  .btn-ghost {
+    @apply bg-transparent border-transparent hover:bg-slate-100;
+  }
+
+  /* 폼 라벨 */
+  .form-label {
+    @apply block text-[11px] font-semibold text-slate-600 mb-1;
+  }
+
+  /* 테이블 셀 (얇고 작은 테이블용) */
+  .th {
+    @apply px-2 py-1.5 text-[11px] font-semibold text-slate-600 border border-slate-200
+           uppercase tracking-wide;
+  }
+  .td {
+    @apply px-2 py-1 align-middle border border-slate-100;
+  }
+
+  /* 상태/카테고리 표시용 통일 뱃지 */
+  .badge {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold whitespace-nowrap;
+  }
+  .badge-icon {
+    @apply text-[10px];
+  }
+  .badge-success {
+    @apply bg-emerald-50 text-emerald-600;
+  }
+  .badge-error {
+    @apply bg-red-50 text-red-600;
+  }
+  .badge-warning {
+    @apply bg-amber-50 text-amber-600;
+  }
+  .badge-info {
+    @apply bg-blue-50 text-blue-600;
+  }
+  .badge-indigo {
+    @apply bg-indigo-50 text-indigo-600;
+  }
+  .badge-neutral {
+    @apply bg-slate-100 text-slate-600;
+  }
+  .badge-muted {
+    @apply text-slate-300 font-normal;
+  }
+}
+
+/* ========================= */
+/* 전표/라벨 인쇄 (utils/print.ts와 짝)
+   인쇄 시점에 .print-area를 body 직속으로 복제한 #voucher-print-clone만 보여주고
+   나머지 body 자식(모달 오버레이/사이드바/헤더 등)은 모두 숨긴다.
+   ========================= */
+@media print {
+  /* 모달 박스의 max-h/overflow-hidden 영향 차단 */
+  html, body {
+    height: auto !important;
+    overflow: visible !important;
+    background: white !important;
+  }
+
+  body > *:not(#voucher-print-clone) {
+    display: none !important;
+  }
+
+  #voucher-print-clone {
+    position: static !important;
+    width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+    opacity: 1 !important;
+    z-index: auto !important;
+    pointer-events: auto !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: white !important;
+    color: #111 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  #voucher-print-clone * {
+    visibility: visible !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* 인쇄에서 노출 안 되어야 하는 컨트롤 */
+  .no-print {
+    display: none !important;
+  }
+}
+

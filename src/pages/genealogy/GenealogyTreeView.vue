@@ -181,11 +181,21 @@ function openEdit() {
 
 function addChild() {
   const s = selected.value;
-  router.push({ path: "/person/new", query: { father_id: s.id, gen: s.generation ? s.generation + 1 : undefined } });
+  modal.openModal(PersonEditView, {
+    modal: true,
+    presetFatherId: s.id,
+    presetGen: s.generation ? s.generation + 1 : undefined,
+    onSaved: () => { modal.closeModal(); loadTree(); },
+  }, "xl");
 }
 function addSpouse() {
   const s = selected.value;
-  router.push({ path: "/person/new", query: { spouse_of: s.id, lineage: "0" } });
+  modal.openModal(PersonEditView, {
+    modal: true,
+    spouseOf: s.id,
+    presetLineage: "0",
+    onSaved: () => { modal.closeModal(); loadTree(); },
+  }, "xl");
 }
 async function removeBranch() {
   const s = selected.value;

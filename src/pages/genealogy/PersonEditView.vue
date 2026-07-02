@@ -121,7 +121,14 @@ import SearchSelect from "@/components/base/SearchSelect.vue";
 import DaumPostcodeModal from "@/components/base/DaumPostcodeModal.vue";
 import { genealogyApi } from "@/api/genealogy";
 
-const props = defineProps({ id: [Number, String], modal: Boolean });
+const props = defineProps({
+  id: [Number, String],
+  modal: Boolean,
+  presetFatherId: [Number, String],
+  presetGen: [Number, String],
+  spouseOf: [Number, String],
+  presetLineage: [String, Number, Boolean],
+});
 const emit = defineEmits(["saved"]);
 const route = useRoute();
 const router = useRouter();
@@ -148,13 +155,17 @@ const newSpouse = reactive({ spouse_id: null, order: 1, type: "" });
 // 트리에서 "배우자 등록"으로 진입한 경우 대상 구성원 id
 const spouseOf = ref(null);
 
-// 트리에서 넘어온 컨텍스트(자녀/배우자 등록)를 폼에 반영
+// 트리에서 넘어온 컨텍스트(자녀/배우자 등록)를 폼에 반영 (모달 prop 또는 라우트 쿼리)
 function applyQueryPrefill() {
   const q = route.query;
-  if (q.father_id) form.father_id = Number(q.father_id);
-  if (q.gen) form.generation = Number(q.gen);
-  if (q.spouse_of) { spouseOf.value = Number(q.spouse_of); form.is_lineage = false; }
-  if (q.lineage === "0") form.is_lineage = false;
+  const fatherId = props.presetFatherId ?? q.father_id;
+  const gen = props.presetGen ?? q.gen;
+  const spOf = props.spouseOf ?? q.spouse_of;
+  const lineage = props.presetLineage ?? q.lineage;
+  if (fatherId) form.father_id = Number(fatherId);
+  if (gen) form.generation = Number(gen);
+  if (spOf) { spouseOf.value = Number(spOf); form.is_lineage = false; }
+  if (lineage === "0" || lineage === 0 || lineage === false) form.is_lineage = false;
 }
 
 async function loadOptions() {
@@ -190,20 +201,15 @@ async function onSave() {
     }
     if (!isNew.value) body.id = Number(id.value);
     const saved = await genealogyApi.personSave(body);
-    // 모달 편집: 저장 후 닫기(부모가 트리 갱신)
-    if (props.modal) {
-      toast.success("저장되었습니다.");
-      if (isNew.value) await loadPerson();
-      emit("saved", saved);
-      return;
-    }
-    // 트리에서 "배우자 등록"으로 진입 → 저장한 인물을 대상 구성원의 배우자로 연결
+    // 배우자 등록 컨텍스트면 혼인 생성
     if (isNew.value && spouseOf.value) {
       await genealogyApi.marriageSave({ member_id: spouseOf.value, spouse_id: saved.id, order: 1 });
-      toast.success("배우자가 등록되었습니다.");
-      return router.replace(`/person/${spouseOf.value}`);
     }
-    toast.success("저장되었습니다.");
+    toast.success(spouseOf.value ? "배우자가 등록되었습니다." : "저장되었습니다.");
+    // 모달: 닫고 부모(트리)가 갱신
+    if (props.modal) { emit("saved", saved); return; }
+    // 페이지 모드 네비게이션
+    if (isNew.value && spouseOf.value) return router.replace(`/person/${spouseOf.value}`);
     if (isNew.value) router.replace(`/person/${saved.id}/edit`); else await loadPerson();
   } catch (e) { msg.value = e?.message || "저장 실패"; msgErr.value = true; }
 }

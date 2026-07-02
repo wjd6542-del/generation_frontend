@@ -44,8 +44,8 @@
             class="drop"
             :style="{ left: d.left + '%', animationDuration: d.dur + 's', animationDelay: d.delay + 's' }"
           >
-            <div class="bead" :class="d.gender === 'F' ? 'f' : 'm'" :style="{ '--s': d.s, fontSize: d.font + 'px' }">
-              <span>{{ d.name }}</span>
+            <div class="bead" :class="d.gender === 'F' ? 'f' : 'm'" :style="{ width: d.size + 'px', height: d.size + 'px' }">
+              <span :style="{ fontSize: d.font + 'px' }">{{ d.name }}</span>
             </div>
           </div>
           <div v-if="!drops.length" class="dnone">등록된 인물이 없습니다.</div>
@@ -97,8 +97,8 @@ function buildDrops(persons) {
     gender: p.gender,
     left: Math.round(Math.random() * 90) + 3,
     font: 13 + Math.round(Math.random() * 3),
-    // 이름 길이에 따라 물방울 크기(2글자 작게 ~ 4글자 크게) + 약간의 랜덤
-    s: (0.78 + Math.max(0, (p.name?.length || 3) - 2) * 0.2 + Math.random() * 0.12).toFixed(2),
+    // 이름 길이에 따라 크기(2글자 작게 ~ 4글자 크게) + 약간 랜덤
+    size: 44 + Math.max(0, (p.name?.length || 3) - 2) * 13 + Math.round(Math.random() * 6),
     dur: (7 + Math.random() * 6).toFixed(2),
     delay: (Math.random() * 9).toFixed(2),
   }));
@@ -167,26 +167,25 @@ onMounted(async () => {
   animation-iteration-count: infinite;
   will-change: transform;
 }
-/* .bead = 실제 물방울(위 뾰족·아래 둥근 눈물방울) — clip-path 로 정확히 */
+/* .bead = 물방울: 세 모서리는 사분원, 한 모서리(위)만 뾰족 → 매끈한 눈물방울 */
 .bead {
-  width: 64px;
-  height: 88px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding-top: 22px; /* 텍스트를 둥근 아래쪽 배부분으로 */
+  border-radius: 0 50% 50% 50%; /* 좌상단만 뾰족 */
+  transform: rotate(45deg); /* 뾰족한 모서리를 위로 */
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+}
+.bead span {
+  transform: rotate(-45deg); /* 회전 상쇄 → 이름은 가로 */
+  white-space: nowrap;
   color: #fff;
   font-weight: 700;
   letter-spacing: -0.02em;
-  white-space: nowrap;
-  transform: scale(var(--s, 1));
-  transform-origin: top center;
-  clip-path: path("M31 3 C 46 27, 60 44, 60 53 A 29 29 0 1 1 2 53 C 2 44, 16 27, 31 3 Z");
-  filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.32));
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.38);
 }
-.bead span { white-space: nowrap; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); }
-.bead.m { background: radial-gradient(circle at 42% 26%, #a3c7ef 0%, #5488c4 46%, #34639b 100%); }
-.bead.f { background: radial-gradient(circle at 42% 26%, #f0a295 0%, #cf5142 46%, #a02b22 100%); }
+.bead.m { background: radial-gradient(circle at 30% 30%, #accdf0 0%, #5488c4 52%, #34639b 100%); }
+.bead.f { background: radial-gradient(circle at 30% 30%, #f2a89b 0%, #cf5142 52%, #a02b22 100%); }
 .drop.m { background: radial-gradient(circle at 38% 28%, #7db0e6, #3f6ea5 60%, #2c5386); }
 .drop.f { background: radial-gradient(circle at 38% 28%, #e88a7c, #c0392b 58%, #9c2c22); }
 @keyframes fall {

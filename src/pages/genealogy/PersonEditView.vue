@@ -121,11 +121,13 @@ import SearchSelect from "@/components/base/SearchSelect.vue";
 import DaumPostcodeModal from "@/components/base/DaumPostcodeModal.vue";
 import { genealogyApi } from "@/api/genealogy";
 
+const props = defineProps({ id: [Number, String], modal: Boolean });
+const emit = defineEmits(["saved"]);
 const route = useRoute();
 const router = useRouter();
 const toast = useToast();
-const id = computed(() => route.params.id);
-const isNew = computed(() => !route.params.id);
+const id = computed(() => props.id ?? route.params.id);
+const isNew = computed(() => !(props.id ?? route.params.id));
 
 const genderOptions = [{ value: "M", label: "남" }, { value: "F", label: "여" }];
 const personOptions = ref([]);
@@ -188,6 +190,13 @@ async function onSave() {
     }
     if (!isNew.value) body.id = Number(id.value);
     const saved = await genealogyApi.personSave(body);
+    // 모달 편집: 저장 후 닫기(부모가 트리 갱신)
+    if (props.modal) {
+      toast.success("저장되었습니다.");
+      if (isNew.value) await loadPerson();
+      emit("saved", saved);
+      return;
+    }
     // 트리에서 "배우자 등록"으로 진입 → 저장한 인물을 대상 구성원의 배우자로 연결
     if (isNew.value && spouseOf.value) {
       await genealogyApi.marriageSave({ member_id: spouseOf.value, spouse_id: saved.id, order: 1 });

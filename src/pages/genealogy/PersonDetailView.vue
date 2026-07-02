@@ -3,8 +3,8 @@
     <div class="flex items-center gap-2">
       <h1 class="text-xl font-bold">{{ person.name }} <span class="text-gray-400 text-base">{{ person.name_hanja }}</span></h1>
       <span v-if="person.generation" class="text-sm text-gray-500">{{ person.generation }}대손</span>
-      <div class="ml-auto flex gap-2">
-        <router-link :to="`/tree?center=${person.id}`" class="px-2 py-1 text-sm border rounded">계보도에서 보기</router-link>
+      <div v-if="!modal" class="ml-auto flex gap-2">
+        <router-link :to="`/tree`" class="px-2 py-1 text-sm border rounded">계보도</router-link>
         <router-link :to="`/person/${person.id}/edit`" class="px-2 py-1 text-sm bg-gray-800 text-white rounded">편집</router-link>
       </div>
     </div>
@@ -56,12 +56,14 @@
 
 <script setup lang="ts">
 // @ts-nocheck
-import { ref, watch, onMounted } from "vue";
+import { ref, watch, computed, onMounted } from "vue";
 import { useRoute } from "vue-router";
 import { genealogyApi } from "@/api/genealogy";
+const props = defineProps({ id: [Number, String], modal: Boolean });
 const route = useRoute();
 const person = ref(null);
 const error = ref("");
+const pid = computed(() => props.id ?? route.params.id);
 function motherName(mid) {
   if (mid == null) return "모친 미상";
   const s = person.value?.spouses?.find((x) => x.id === mid);
@@ -71,6 +73,6 @@ async function load(id) {
   person.value = null; error.value = "";
   try { person.value = await genealogyApi.personGet(Number(id)); } catch (e) { error.value = e?.message || "인물을 불러오지 못했습니다."; }
 }
-onMounted(() => load(route.params.id));
-watch(() => route.params.id, (id) => { if (id) load(id); });
+onMounted(() => load(pid.value));
+watch(pid, (id) => { if (id) load(id); });
 </script>

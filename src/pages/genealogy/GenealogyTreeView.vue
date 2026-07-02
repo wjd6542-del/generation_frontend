@@ -6,7 +6,7 @@
       </div>
       <button class="btn primary" @click="onLookup">검색·강조</button>
       <button class="btn" @click="resetView">초기화</button>
-      <span class="gen">전체 계보 · {{ store.subtree.nodes.length }}명</span>
+      <span class="gen">{{ store.centerId ? "루트 보기" : "전체 계보" }} · {{ store.subtree.nodes.length }}명</span>
       <span v-if="store.loading" class="loading">불러오는 중…</span>
       <span class="hint">노드를 클릭해 인물을 선택 · 휠로 확대, 드래그로 이동</span>
     </div>
@@ -25,10 +25,11 @@
             <span v-if="selected.generation" class="sel-gen">{{ selected.generation }}대손</span>
           </div>
           <div class="acts">
-            <button class="a" @click="go(`/person/${selected.id}`)"><i class="fa-solid fa-eye"></i> 상세</button>
+            <button class="a root" @click="rootAt(selected.id)"><i class="fa-solid fa-diagram-project"></i> 루트로</button>
+            <button class="a" @click="openDetail"><i class="fa-solid fa-eye"></i> 상세</button>
             <button class="a hi" @click="addChild"><i class="fa-solid fa-user-plus"></i> 자녀 등록</button>
             <button class="a hi" @click="addSpouse"><i class="fa-solid fa-heart"></i> 배우자 등록</button>
-            <button class="a" @click="go(`/person/${selected.id}/edit`)"><i class="fa-solid fa-pen"></i> 편집</button>
+            <button class="a" @click="openEdit"><i class="fa-solid fa-pen"></i> 편집</button>
             <button class="a danger" @click="removeBranch"><i class="fa-solid fa-trash-can"></i> 하부 제거</button>
             <button class="a x" @click="selected = null" title="닫기"><i class="fa-solid fa-xmark"></i></button>
           </div>
@@ -44,10 +45,15 @@ import { ref, computed, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { useToast } from "vue-toastification";
 import { alertStore } from "@/plugins/alert.store";
+import { useModalStore } from "@/stores/modal";
 import BaseInput from "@/components/base/BaseInput.vue";
+import PersonDetailView from "@/pages/genealogy/PersonDetailView.vue";
+import PersonEditView from "@/pages/genealogy/PersonEditView.vue";
 import { useGenealogyStore } from "@/stores/genealogy";
 import { genealogyApi } from "@/api/genealogy";
 import { toEchartsTree } from "@/lib/treeData";
+
+const modal = useModalStore();
 
 const store = useGenealogyStore();
 const router = useRouter();
@@ -82,7 +88,7 @@ const option = computed(() => {
     series: [
       {
         type: "tree",
-        data: toEchartsTree(store.subtree.nodes, store.subtree.edges, null, highlightId.value),
+        data: toEchartsTree(store.subtree.nodes, store.subtree.edges, store.centerId, highlightId.value),
         top: "8%", bottom: "10%", left: "6%", right: "6%",
         layout: "orthogonal", orient: "TB",
         edgeShape: "polyline", edgeForkPosition: "63%",
@@ -138,11 +144,19 @@ async function onLookup() {
   highlightId.value = p.id;
 }
 
+// 선택 노드를 루트로: 그 인물 + 하위 자손만 (조상 제외)
+async function rootAt(id) {
+  selected.value = null;
+  highlightId.value = null;
+  try { await store.loadSubtree(id, 0, 100); }
+  catch (e) { toast.error(e?.message || "트리를 불러오지 못했습니다."); }
+}
+
 function resetView() {
   highlightId.value = null;
   selected.value = null;
   lookup.value = "";
-  loadTree();
+  loadTree(); // 전체 계보(루트=최상단)로 복귀
 }
 
 function onNodeClick(params) {
@@ -151,6 +165,19 @@ function onNodeClick(params) {
   selected.value = { id: d.person_id, name: d.member_name, generation: d.generation };
 }
 function go(path) { router.push(path); }
+
+// 상세/편집 → 모달 (계보도 유지)
+function openDetail() {
+  modal.openModal(PersonDetailView, { id: selected.value.id, modal: true }, "lg");
+}
+function openEdit() {
+  const sid = selected.value.id;
+  modal.openModal(PersonEditView, {
+    id: sid,
+    modal: true,
+    onSaved: () => { modal.closeModal(); loadTree(); },
+  }, "xl");
+}
 
 function addChild() {
   const s = selected.value;
@@ -214,6 +241,8 @@ onMounted(loadTree);
 .a:hover { background: rgba(233, 221, 194, 0.16); color: #fff; }
 .a.hi { color: #fbeee0; background: rgba(178, 58, 46, 0.9); }
 .a.hi:hover { background: var(--seal); }
+.a.root { color: #cfe0b6; background: rgba(120, 160, 90, 0.22); }
+.a.root:hover { background: rgba(120, 160, 90, 0.38); color: #fff; }
 .a.danger { color: #f0b4ab; }
 .a.danger:hover { background: rgba(178, 58, 46, 0.35); color: #fff; }
 .a.x { width: 32px; padding: 0; justify-content: center; }

@@ -1,12 +1,22 @@
 <template>
   <div class="home">
-    <section class="hero">
-      <div class="hero-txt">
-        <p class="eyebrow">연생 — 대를 잇다</p>
-        <h1 class="ttl">어서 오세요,<br />{{ auth.user?.name || auth.user?.username }} 님</h1>
-        <p class="sub">종중·문중의 계보를 잇고 기록합니다.</p>
+    <section class="banner">
+      <div class="drops" aria-hidden="true">
+        <div
+          v-for="d in drops"
+          :key="d.id"
+          class="drop"
+          :class="d.gender === 'F' ? 'f' : 'm'"
+          :style="{ left: d.left + '%', width: d.size + 'px', height: d.size * 1.16 + 'px', fontSize: d.font + 'px', animationDuration: d.dur + 's', animationDelay: d.delay + 's' }"
+        >
+          <span>{{ d.name }}</span>
+        </div>
       </div>
-      <div class="hero-seal" aria-hidden="true">連<b>生</b></div>
+      <div class="greet">
+        <p class="eyebrow">연생 — 대를 잇다</p>
+        <h1 class="ttl">어서 오세요, {{ auth.user?.name || auth.user?.username }} 님</h1>
+        <p class="sub">우리 종중의 이름들이 이어져 내립니다.</p>
+      </div>
     </section>
 
     <!-- 공지사항 -->
@@ -61,12 +71,27 @@
 import { ref, computed, onMounted } from "vue";
 import { useAuthStore } from "@/stores/auth";
 import { boardApi, mediaUrl } from "@/api/board";
+import { genealogyApi } from "@/api/genealogy";
 
 const auth = useAuthStore();
 const noticeBoard = ref(null);
 const notices = ref([]);
 const modalPost = ref(null);
 const modalImages = computed(() => (modalPost.value?.attachments || []).filter((a) => a.is_image));
+const drops = ref([]);
+
+function buildDrops(persons) {
+  return persons.map((p, i) => ({
+    id: p.id ?? i,
+    name: p.name,
+    gender: p.gender,
+    left: Math.round(Math.random() * 92) + 2,
+    size: 34 + Math.round(Math.random() * 20),
+    font: 11 + Math.round(Math.random() * 3),
+    dur: (6 + Math.random() * 6).toFixed(2),
+    delay: (Math.random() * 8).toFixed(2),
+  }));
+}
 
 function fmt(d) {
   if (!d) return "";
@@ -86,22 +111,62 @@ onMounted(async () => {
   } catch (e) {
     // 공지 게시판이 없으면 조용히 넘어감
   }
+  try {
+    const pl = await genealogyApi.personList({ size: 60 });
+    drops.value = buildDrops(pl.rows || []);
+  } catch (e) {
+    // 인물 없으면 물방울 없음
+  }
 });
 </script>
 
 <style scoped>
 .home { max-width: 980px; margin: 0 auto; }
-.hero {
-  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-  padding: 1.8rem 2.2rem; border-radius: 18px; color: #efe6d2; overflow: hidden;
-  background: radial-gradient(120% 120% at 90% 0%, #322a22 0%, transparent 55%), linear-gradient(150deg, #241f1a 0%, var(--ink) 70%);
+
+/* 물방울 낙하 배너 */
+.banner {
+  position: relative;
+  height: 270px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 80% -10%, #2b2620 0%, transparent 55%), linear-gradient(160deg, #221d18 0%, var(--ink) 75%);
   box-shadow: 0 14px 34px rgba(20, 16, 13, 0.22);
 }
+.drops { position: absolute; inset: 0; pointer-events: none; }
+.drop {
+  position: absolute;
+  top: -60px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-weight: 700;
+  border-radius: 46% 54% 50% 50% / 62% 62% 40% 40%;
+  box-shadow: inset 0 3px 6px rgba(255, 255, 255, 0.35), 0 3px 8px rgba(0, 0, 0, 0.25);
+  animation-name: fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+.drop span { transform: translateY(-1px); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); padding: 0 2px; }
+.drop.m { background: radial-gradient(circle at 38% 28%, #7db0e6, #3f6ea5 60%, #2c5386); }
+.drop.f { background: radial-gradient(circle at 38% 28%, #e88a7c, #c0392b 58%, #9c2c22); }
+@keyframes fall {
+  0% { transform: translateY(0) scale(0.9); opacity: 0; }
+  10% { opacity: 0.96; }
+  88% { opacity: 0.96; }
+  100% { transform: translateY(340px) scale(1); opacity: 0; }
+}
+
+.greet {
+  position: absolute;
+  left: 0; bottom: 0; right: 0;
+  padding: 1.6rem 2rem;
+  background: linear-gradient(to top, rgba(20, 16, 13, 0.72) 0%, transparent 100%);
+}
 .eyebrow { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.2em; color: #e0836f; }
-.ttl { margin-top: 0.5rem; font-family: "Noto Serif KR", serif; font-size: 1.7rem; font-weight: 700; line-height: 1.25; color: #f4ebd7; }
-.sub { margin-top: 0.6rem; font-size: 0.9rem; color: rgba(233, 221, 194, 0.62); }
-.hero-seal { flex-shrink: 0; width: 98px; height: 98px; display: grid; place-items: center; border-radius: 18px; font-family: "Noto Serif KR", serif; font-weight: 900; font-size: 1.9rem; letter-spacing: -2px; color: #ffefe0; background: linear-gradient(145deg, #c24334, var(--seal) 55%, #97281f); box-shadow: inset 0 0 0 3px rgba(255, 236, 214, 0.8), 0 10px 24px rgba(120, 26, 20, 0.4); transform: rotate(-5deg); }
-.hero-seal b { display: block; margin-top: -6px; }
+.ttl { margin-top: 0.4rem; font-family: "Noto Serif KR", serif; font-size: 1.55rem; font-weight: 700; line-height: 1.25; color: #f4ebd7; }
+.sub { margin-top: 0.4rem; font-size: 0.88rem; color: rgba(233, 221, 194, 0.72); }
+@media (prefers-reduced-motion: reduce) { .drop { animation: none; display: none; } }
 
 .notice { margin-top: 1.25rem; background: #fffdf7; border: 1px solid #e6d9bd; border-radius: 16px; padding: 1.2rem 1.3rem; }
 .nhead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.7rem; }

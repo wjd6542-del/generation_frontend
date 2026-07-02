@@ -91,17 +91,20 @@ const modalImages = computed(() => (modalPost.value?.attachments || []).filter((
 const drops = ref([]);
 
 function buildDrops(persons) {
-  return persons.map((p, i) => ({
-    id: p.id ?? i,
-    name: p.name,
-    gender: p.gender,
-    left: Math.round(Math.random() * 90) + 3,
-    font: 13 + Math.round(Math.random() * 3),
-    // 이름 길이에 따라 크기(2글자 작게 ~ 4글자 크게) + 약간 랜덤
-    size: 44 + Math.max(0, (p.name?.length || 3) - 2) * 13 + Math.round(Math.random() * 6),
-    dur: (7 + Math.random() * 6).toFixed(2),
-    delay: (Math.random() * 9).toFixed(2),
-  }));
+  return persons.map((p, i) => {
+    const len = p.name?.length || 3;
+    const size = Math.round(40 + len * 11 + Math.random() * 36); // 이름 최소 + 랜덤 크기 편차
+    return {
+      id: p.id ?? i,
+      name: p.name,
+      gender: p.gender,
+      left: Math.round(Math.random() * 90) + 3,
+      size,
+      font: Math.max(12, Math.round(size * 0.26)),
+      dur: (7 + Math.random() * 6).toFixed(2),
+      delay: (Math.random() * 9).toFixed(2),
+    };
+  });
 }
 
 function fmt(d) {
@@ -167,25 +170,24 @@ onMounted(async () => {
   animation-iteration-count: infinite;
   will-change: transform;
 }
-/* .bead = 물방울: 세 모서리는 사분원, 한 모서리(위)만 뾰족 → 매끈한 눈물방울 */
+/* .bead = 원형 (남 파랑 / 여 빨강) */
 .bead {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 0 50% 50% 50%; /* 좌상단만 뾰족 */
-  transform: rotate(45deg); /* 뾰족한 모서리를 위로 */
-  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+  border-radius: 50%;
+  box-shadow: inset 0 3px 7px rgba(255, 255, 255, 0.45), inset 0 -4px 8px rgba(0, 0, 0, 0.15);
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.28));
 }
 .bead span {
-  transform: rotate(-45deg); /* 회전 상쇄 → 이름은 가로 */
   white-space: nowrap;
   color: #fff;
   font-weight: 700;
   letter-spacing: -0.02em;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.38);
 }
-.bead.m { background: radial-gradient(circle at 30% 30%, #accdf0 0%, #5488c4 52%, #34639b 100%); }
-.bead.f { background: radial-gradient(circle at 30% 30%, #f2a89b 0%, #cf5142 52%, #a02b22 100%); }
+.bead.m { background: radial-gradient(circle at 34% 30%, #accdf0 0%, #5488c4 55%, #34639b 100%); }
+.bead.f { background: radial-gradient(circle at 34% 30%, #f2a89b 0%, #cf5142 55%, #a02b22 100%); }
 .drop.m { background: radial-gradient(circle at 38% 28%, #7db0e6, #3f6ea5 60%, #2c5386); }
 .drop.f { background: radial-gradient(circle at 38% 28%, #e88a7c, #c0392b 58%, #9c2c22); }
 @keyframes fall {

@@ -157,7 +157,7 @@ onMounted(async () => {
 .drops { position: absolute; inset: 0; pointer-events: none; }
 .drop {
   position: absolute;
-  top: -60px;
+  top: -66px;
   padding: 0.55em 0.9em;
   display: inline-flex;
   align-items: center;
@@ -166,8 +166,8 @@ onMounted(async () => {
   color: #fff;
   font-weight: 700;
   letter-spacing: -0.02em;
-  /* 물방울(둥근 위 + 살짝 눌린 아래) */
-  border-radius: 50% 50% 50% 50% / 60% 60% 44% 44%;
+  /* 본체: 아래는 완전 둥글게, 위는 살짝 좁게 (꼬리와 이어짐) */
+  border-radius: 44% 44% 50% 50% / 40% 40% 60% 60%;
   box-shadow:
     inset 0 3px 8px rgba(255, 255, 255, 0.5),
     inset 0 -5px 9px rgba(0, 0, 0, 0.18),
@@ -178,6 +178,19 @@ onMounted(async () => {
   will-change: transform;
 }
 .drop span { white-space: nowrap; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.32); }
+/* 위쪽 중력 꼬리 (뾰족) */
+.drop::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -0.58em;
+  transform: translateX(-50%);
+  border-left: 0.4em solid transparent;
+  border-right: 0.4em solid transparent;
+  border-bottom: 0.72em solid;
+}
+.drop.m::before { border-bottom-color: #6fa3d8; }
+.drop.f::before { border-bottom-color: #d76a5b; }
 .drop.m { background: radial-gradient(circle at 38% 28%, #7db0e6, #3f6ea5 60%, #2c5386); }
 .drop.f { background: radial-gradient(circle at 38% 28%, #e88a7c, #c0392b 58%, #9c2c22); }
 @keyframes fall {

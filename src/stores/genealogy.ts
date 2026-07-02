@@ -12,6 +12,16 @@ export const useGenealogyStore = defineStore("genealogy", {
     loading: false,
   }),
   actions: {
+    async loadFull(clan_id = 1) {
+      this.loading = true;
+      try {
+        const res = await genealogyApi.fullTree(clan_id);
+        this.centerId = null;
+        this.subtree = { nodes: res.nodes || [], edges: res.edges || [] };
+      } finally {
+        this.loading = false;
+      }
+    },
     async loadSubtree(personId, up = this.up, down = this.down) {
       this.loading = true;
       try {

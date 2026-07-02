@@ -1,22 +1,12 @@
 <template>
   <div class="home">
-    <section class="banner">
-      <div class="drops" aria-hidden="true">
-        <div
-          v-for="d in drops"
-          :key="d.id"
-          class="drop"
-          :class="d.gender === 'F' ? 'f' : 'm'"
-          :style="{ left: d.left + '%', width: d.size + 'px', height: d.size * 1.16 + 'px', fontSize: d.font + 'px', animationDuration: d.dur + 's', animationDelay: d.delay + 's' }"
-        >
-          <span>{{ d.name }}</span>
-        </div>
-      </div>
-      <div class="greet">
+    <section class="hero">
+      <div class="hero-txt">
         <p class="eyebrow">연생 — 대를 잇다</p>
-        <h1 class="ttl">어서 오세요, {{ auth.user?.name || auth.user?.username }} 님</h1>
-        <p class="sub">우리 종중의 이름들이 이어져 내립니다.</p>
+        <h1 class="ttl">어서 오세요,<br />{{ auth.user?.name || auth.user?.username }} 님</h1>
+        <p class="sub">종중·문중의 계보를 잇고 기록합니다.</p>
       </div>
+      <div class="hero-seal" aria-hidden="true">連<b>生</b></div>
     </section>
 
     <!-- 공지사항 -->
@@ -42,6 +32,25 @@
       <router-link to="/board" class="qcard"><i class="fa-solid fa-clipboard-list"></i><span class="qt">게시판</span></router-link>
       <router-link to="/kinship" class="qcard"><i class="fa-solid fa-diagram-project"></i><span class="qt">촌수 확인</span></router-link>
     </div>
+
+    <!-- 물방울: 우리 종중 사람들 -->
+    <section class="dropfield">
+      <p class="dcap">우리 종중 사람들 <span>· 남 파랑 / 여 빨강</span></p>
+      <div class="banner">
+        <div class="drops" aria-hidden="true">
+          <div
+            v-for="d in drops"
+            :key="d.id"
+            class="drop"
+            :class="d.gender === 'F' ? 'f' : 'm'"
+            :style="{ left: d.left + '%', fontSize: d.font + 'px', animationDuration: d.dur + 's', animationDelay: d.delay + 's' }"
+          >
+            <span>{{ d.name }}</span>
+          </div>
+          <div v-if="!drops.length" class="dnone">등록된 인물이 없습니다.</div>
+        </div>
+      </div>
+    </section>
 
     <!-- 공지 상세 모달 -->
     <div v-if="modalPost" class="pmodal" @click.self="modalPost = null">
@@ -85,11 +94,10 @@ function buildDrops(persons) {
     id: p.id ?? i,
     name: p.name,
     gender: p.gender,
-    left: Math.round(Math.random() * 92) + 2,
-    size: 34 + Math.round(Math.random() * 20),
-    font: 11 + Math.round(Math.random() * 3),
-    dur: (6 + Math.random() * 6).toFixed(2),
-    delay: (Math.random() * 8).toFixed(2),
+    left: Math.round(Math.random() * 90) + 3,
+    font: 13 + Math.round(Math.random() * 5),
+    dur: (7 + Math.random() * 6).toFixed(2),
+    delay: (Math.random() * 9).toFixed(2),
   }));
 }
 
@@ -123,31 +131,53 @@ onMounted(async () => {
 <style scoped>
 .home { max-width: 980px; margin: 0 auto; }
 
-/* 물방울 낙하 배너 */
+.hero {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 1.8rem 2.2rem; border-radius: 18px; color: #efe6d2; overflow: hidden;
+  background: radial-gradient(120% 120% at 90% 0%, #322a22 0%, transparent 55%), linear-gradient(150deg, #241f1a 0%, var(--ink) 70%);
+  box-shadow: 0 14px 34px rgba(20, 16, 13, 0.22);
+}
+.hero-txt { min-width: 0; }
+.hero-seal { flex-shrink: 0; width: 98px; height: 98px; display: grid; place-items: center; border-radius: 18px; font-family: "Noto Serif KR", serif; font-weight: 900; font-size: 1.9rem; letter-spacing: -2px; color: #ffefe0; background: linear-gradient(145deg, #c24334, var(--seal) 55%, #97281f); box-shadow: inset 0 0 0 3px rgba(255, 236, 214, 0.8), 0 10px 24px rgba(120, 26, 20, 0.4); transform: rotate(-5deg); }
+.hero-seal b { display: block; margin-top: -6px; }
+
+/* 물방울 영역 (맨 아래) */
+.dropfield { margin-top: 1.25rem; }
+.dcap { font-family: "Noto Serif KR", serif; font-weight: 700; color: var(--ink); margin-bottom: 0.6rem; }
+.dcap span { font-family: "Noto Sans KR"; font-weight: 500; font-size: 0.78rem; color: #948872; }
 .banner {
   position: relative;
-  height: 270px;
+  height: 300px;
   border-radius: 18px;
   overflow: hidden;
   background: radial-gradient(120% 90% at 80% -10%, #2b2620 0%, transparent 55%), linear-gradient(160deg, #221d18 0%, var(--ink) 75%);
   box-shadow: 0 14px 34px rgba(20, 16, 13, 0.22);
 }
+.dnone { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(233, 221, 194, 0.4); font-size: 0.9rem; }
 .drops { position: absolute; inset: 0; pointer-events: none; }
 .drop {
   position: absolute;
   top: -60px;
-  display: grid;
-  place-items: center;
+  padding: 0.55em 0.9em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
   color: #fff;
   font-weight: 700;
-  border-radius: 46% 54% 50% 50% / 62% 62% 40% 40%;
-  box-shadow: inset 0 3px 6px rgba(255, 255, 255, 0.35), 0 3px 8px rgba(0, 0, 0, 0.25);
+  letter-spacing: -0.02em;
+  /* 물방울(둥근 위 + 살짝 눌린 아래) */
+  border-radius: 50% 50% 50% 50% / 60% 60% 44% 44%;
+  box-shadow:
+    inset 0 3px 8px rgba(255, 255, 255, 0.5),
+    inset 0 -5px 9px rgba(0, 0, 0, 0.18),
+    0 5px 12px rgba(0, 0, 0, 0.28);
   animation-name: fall;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
   will-change: transform;
 }
-.drop span { transform: translateY(-1px); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); padding: 0 2px; }
+.drop span { white-space: nowrap; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.32); }
 .drop.m { background: radial-gradient(circle at 38% 28%, #7db0e6, #3f6ea5 60%, #2c5386); }
 .drop.f { background: radial-gradient(circle at 38% 28%, #e88a7c, #c0392b 58%, #9c2c22); }
 @keyframes fall {

@@ -79,7 +79,7 @@ onMounted(load);
 .add-f { flex: 1; }
 .go {
   height: 44px; padding: 0 1.2rem; border-radius: 10px; font-weight: 700; font-size: 0.9rem;
-  color: #fdefe2; background: linear-gradient(180deg, #bd4133, var(--seal) 55%, #9c2c22);
+  color: #fdefe2; background: var(--seal-grad);
   border: 1px solid #8e2a20; transition: filter 0.15s;
 }
 .go:hover { filter: brightness(1.05); }

@@ -33,6 +33,7 @@ import { ref, computed, onMounted, onBeforeUnmount, watch, h } from "vue";
 import { useRoute } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
 import { boardApi, mediaUrl } from "@/api/board";
+import { formatDateDot as fmt } from "@/utils/date";
 
 // 간단 카드 본문 컴포넌트 (인라인)
 const PostCardBody = {
@@ -54,12 +55,6 @@ const PostCardBody = {
       ]);
   },
 };
-function fmt(d) {
-  if (!d) return "";
-  const t = new Date(d);
-  return `${t.getFullYear()}.${String(t.getMonth() + 1).padStart(2, "0")}.${String(t.getDate()).padStart(2, "0")}`;
-}
-
 const route = useRoute();
 const auth = useAuthStore();
 const slug = computed(() => route.params.slug);
@@ -123,7 +118,7 @@ watch(slug, loadBoard);
 .write {
   flex-shrink: 0; height: 40px; padding: 0 1.1rem; border-radius: 10px; display: inline-flex; align-items: center; gap: 0.4rem;
   font-weight: 700; font-size: 0.86rem; color: #fdefe2; text-decoration: none;
-  background: linear-gradient(180deg, #bd4133, var(--seal) 55%, #9c2c22); border: 1px solid #8e2a20;
+  background: var(--seal-grad); border: 1px solid #8e2a20;
 }
 .write:hover { filter: brightness(1.05); }
 

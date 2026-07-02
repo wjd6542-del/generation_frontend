@@ -23,6 +23,7 @@
     --seal: #b23a2e;
     --seal-deep: #8e2a20;
     --gold: #a9852f;
+    --seal-grad: linear-gradient(180deg, #bd4133, var(--seal) 55%, #9c2c22);
 
     /* 효과 */
     --radius: 12px;

@@ -43,7 +43,6 @@
 <script setup lang="ts">
 // @ts-nocheck
 import { ref, computed, onMounted } from "vue";
-import { useRouter } from "vue-router";
 import { useToast } from "vue-toastification";
 import { alertStore } from "@/plugins/alert.store";
 import { useModalStore } from "@/stores/modal";
@@ -57,7 +56,6 @@ import { toEchartsTree } from "@/lib/treeData";
 const modal = useModalStore();
 
 const store = useGenealogyStore();
-const router = useRouter();
 const toast = useToast();
 const lookup = ref("");
 const selected = ref(null);
@@ -175,7 +173,6 @@ function onNodeClick(params) {
   if (!d || d.person_id === null) { selected.value = null; return; }
   selected.value = { id: d.person_id, name: d.member_name, generation: d.generation, gender: d.gender, branch_id: d.branch_id };
 }
-function go(path) { router.push(path); }
 
 // 상세/편집 → 모달 (계보도 유지)
 function openDetail() {
@@ -234,7 +231,7 @@ onMounted(loadTree);
 .lookup { width: 200px; }
 .btn { height: 34px; padding: 0 0.9rem; border-radius: 9px; font-size: 0.82rem; font-weight: 600; color: #6f6455; background: #fffdf7; border: 1px solid #d9cbab; transition: background 0.15s; }
 .btn:hover { background: #f3ead6; }
-.btn.primary { color: #fdefe2; background: linear-gradient(180deg, #bd4133, var(--seal) 55%, #9c2c22); border-color: #8e2a20; }
+.btn.primary { color: #fdefe2; background: var(--seal-grad); border-color: #8e2a20; }
 .gen { font-size: 0.75rem; color: #857a68; margin-bottom: 0.5rem; }
 .loading { font-size: 0.75rem; color: var(--seal); margin-bottom: 0.5rem; font-weight: 600; }
 .hint { font-size: 0.72rem; color: #a2957f; margin-bottom: 0.5rem; margin-left: auto; }

@@ -277,7 +277,7 @@ async function onSubmit() {
   height: 48px;
   border-radius: 10px;
   border: 1px solid #8e2a20;
-  background: linear-gradient(180deg, #bd4133, var(--seal) 55%, #9c2c22);
+  background: var(--seal-grad);
   color: #fdefe2;
   font-size: 1rem;
   font-weight: 700;

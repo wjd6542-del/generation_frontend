@@ -61,6 +61,7 @@ import { useToast } from "vue-toastification";
 import { useAuthStore } from "@/stores/auth";
 import { alertStore } from "@/plugins/alert.store";
 import { boardApi, mediaUrl } from "@/api/board";
+import { formatDateDotMinute as fmt } from "@/utils/date";
 
 const route = useRoute();
 const router = useRouter();
@@ -75,11 +76,6 @@ const files = computed(() => (post.value?.attachments || []).filter((a) => !a.is
 const canEdit = computed(() => post.value && auth.user && (post.value.user_id === auth.user.id || auth.user.is_super));
 function canDeleteComment(c) { return auth.user && (c.user_id === auth.user.id || auth.user.is_super); }
 
-function fmt(d) {
-  if (!d) return "";
-  const t = new Date(d);
-  return `${t.getFullYear()}.${String(t.getMonth() + 1).padStart(2, "0")}.${String(t.getDate()).padStart(2, "0")} ${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`;
-}
 function kb(n) { return n ? `${Math.round(n / 1024)}KB` : ""; }
 
 async function load(id) {

@@ -65,7 +65,7 @@ onMounted(load);
 .actions { display: flex; align-items: center; gap: 0.8rem; }
 .save {
   height: 44px; padding: 0 1.4rem; border-radius: 10px; font-weight: 700; font-size: 0.9rem;
-  color: #fdefe2; background: linear-gradient(180deg, #bd4133, var(--seal) 55%, #9c2c22);
+  color: #fdefe2; background: var(--seal-grad);
   border: 1px solid #8e2a20; transition: filter 0.15s;
 }
 .save:hover { filter: brightness(1.05); }

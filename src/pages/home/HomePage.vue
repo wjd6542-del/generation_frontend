@@ -84,6 +84,7 @@ import { ref, computed, onMounted } from "vue";
 import { useAuthStore } from "@/stores/auth";
 import { boardApi, mediaUrl } from "@/api/board";
 import { genealogyApi } from "@/api/genealogy";
+import { formatDateDot as fmt } from "@/utils/date";
 
 const auth = useAuthStore();
 const noticeBoard = ref(null);
@@ -107,12 +108,6 @@ function buildDrops(persons) {
       delay: (Math.random() * 9).toFixed(2),
     };
   });
-}
-
-function fmt(d) {
-  if (!d) return "";
-  const t = new Date(d);
-  return `${t.getFullYear()}.${String(t.getMonth() + 1).padStart(2, "0")}.${String(t.getDate()).padStart(2, "0")}`;
 }
 
 async function openPost(id) {
@@ -197,8 +192,6 @@ onMounted(async () => {
 }
 .bead.m { background: radial-gradient(circle at 38% 32%, #3f5f73 0%, #2e4756 58%, #22384a 100%); }
 .bead.f { background: radial-gradient(circle at 38% 32%, #c24334 0%, var(--seal) 56%, #8e2a20 100%); }
-.drop.m { background: radial-gradient(circle at 38% 28%, #7db0e6, #3f6ea5 60%, #2c5386); }
-.drop.f { background: radial-gradient(circle at 38% 28%, #e88a7c, #c0392b 58%, #9c2c22); }
 @keyframes fall {
   0% { transform: translateY(0); opacity: 0; }
   10% { opacity: 1; }
@@ -206,12 +199,6 @@ onMounted(async () => {
   100% { transform: translateY(360px); opacity: 0; }
 }
 
-.greet {
-  position: absolute;
-  left: 0; bottom: 0; right: 0;
-  padding: 1.6rem 2rem;
-  background: linear-gradient(to top, rgba(20, 16, 13, 0.72) 0%, transparent 100%);
-}
 .eyebrow { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.2em; color: #e0836f; }
 .ttl { margin-top: 0.4rem; font-family: "Noto Serif KR", serif; font-size: 1.55rem; font-weight: 700; line-height: 1.25; color: #f4ebd7; }
 .sub { margin-top: 0.4rem; font-size: 0.88rem; color: rgba(233, 221, 194, 0.72); }

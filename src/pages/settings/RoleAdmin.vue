@@ -153,7 +153,7 @@ onMounted(load);
 .pcheck code { margin-left: auto; font-size: 0.72rem; color: #a2957f; }
 .empty { color: #a2957f; font-size: 0.9rem; padding: 2rem 0; text-align: center; }
 
-.save { height: 38px; padding: 0 1.1rem; border-radius: 9px; font-weight: 700; font-size: 0.84rem; color: #fdefe2; background: linear-gradient(180deg, #bd4133, var(--seal) 55%, #9c2c22); border: 1px solid #8e2a20; }
+.save { height: 38px; padding: 0 1.1rem; border-radius: 9px; font-weight: 700; font-size: 0.84rem; color: #fdefe2; background: var(--seal-grad); border: 1px solid #8e2a20; }
 .save:hover { filter: brightness(1.05); }
 .save:disabled { opacity: 0.6; }
 

@@ -17,6 +17,23 @@ function toDate(value: DateInput): Date | null {
   return isNaN(d.getTime()) ? null : d;
 }
 
+// YYYY.MM.DD 문자열 (표시용, 잘못된 입력 시 "")
+export function formatDateDot(value: DateInput): string {
+  const d = toDate(value);
+  if (!d) return "";
+  return `${d.getFullYear()}.${pad2(d.getMonth() + 1)}.${pad2(d.getDate())}`;
+}
+
+// YYYY.MM.DD HH:mm 문자열 (표시용, 분까지, 잘못된 입력 시 "")
+export function formatDateDotMinute(value: DateInput): string {
+  const d = toDate(value);
+  if (!d) return "";
+  return (
+    `${d.getFullYear()}.${pad2(d.getMonth() + 1)}.${pad2(d.getDate())} ` +
+    `${pad2(d.getHours())}:${pad2(d.getMinutes())}`
+  );
+}
+
 // YYYY-MM-DD 문자열로 포맷팅한다 (잘못된 입력 시 "-")
 export function formatDateOnly(value: DateInput): string {
   const d = toDate(value);

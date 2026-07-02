@@ -125,7 +125,7 @@ onMounted(loadBoard);
 .notice-toggle input { accent-color: #b23a2e; }
 .msg.err { color: var(--seal); font-size: 0.85rem; font-weight: 600; }
 .acts { display: flex; gap: 0.6rem; }
-.save { height: 44px; padding: 0 1.4rem; border-radius: 10px; font-weight: 700; color: #fdefe2; background: linear-gradient(180deg, #bd4133, var(--seal) 55%, #9c2c22); border: 1px solid #8e2a20; }
+.save { height: 44px; padding: 0 1.4rem; border-radius: 10px; font-weight: 700; color: #fdefe2; background: var(--seal-grad); border: 1px solid #8e2a20; }
 .save:hover { filter: brightness(1.05); }
 .save:disabled { opacity: 0.6; }
 .cancel { height: 44px; padding: 0 1.2rem; border-radius: 10px; display: inline-flex; align-items: center; font-weight: 600; color: #6f6455; background: #f4ead6; border: 1px solid #ddceb0; text-decoration: none; }

@@ -157,7 +157,7 @@ onMounted(load);
 .f-gen { width: 120px; }
 .go {
   height: 44px; padding: 0 1.3rem; border-radius: 10px; font-weight: 700; font-size: 0.9rem;
-  color: #fdefe2; background: linear-gradient(180deg, #bd4133, var(--seal) 55%, #9c2c22);
+  color: #fdefe2; background: var(--seal-grad);
   border: 1px solid #8e2a20; transition: filter 0.15s, transform 0.08s;
 }
 .go:hover { filter: brightness(1.05); }
@@ -191,7 +191,7 @@ onMounted(load);
 .gchip.m { background: rgba(46, 71, 86, 0.12); color: #2e4756; }
 .gchip.f { background: rgba(178, 58, 46, 0.12); color: var(--seal); }
 .del {
-  width: 30px; height: 30px; border-radius: 8px; color: #b39; color: #b58a80;
+  width: 30px; height: 30px; border-radius: 8px; color: #b58a80;
   transition: background 0.14s, color 0.14s;
 }
 .del:hover { background: rgba(178, 58, 46, 0.12); color: var(--seal); }

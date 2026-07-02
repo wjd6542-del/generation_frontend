@@ -312,7 +312,7 @@ watch(() => route.params.id, loadPerson);
 }
 .btn.sm { height: 38px; padding: 0 1rem; font-size: 0.84rem; }
 .btn.primary {
-  color: #fdefe2; background: linear-gradient(180deg, #bd4133, var(--seal) 55%, #9c2c22); border-color: #8e2a20;
+  color: #fdefe2; background: var(--seal-grad); border-color: #8e2a20;
 }
 .btn.primary:hover { filter: brightness(1.05); }
 .btn.primary:active { transform: translateY(1px); }

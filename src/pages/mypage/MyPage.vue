@@ -131,7 +131,7 @@ async function changePw() {
 .msg.err { color: var(--seal); }
 .save {
   margin-top: 0.2rem; height: 44px; border-radius: 9px;
-  background: linear-gradient(180deg, #bd4133, var(--seal) 55%, #9c2c22);
+  background: var(--seal-grad);
   color: #fdefe2; font-weight: 700; font-size: 0.95rem;
   border: 1px solid #8e2a20; cursor: pointer; transition: filter 0.15s, transform 0.08s;
 }

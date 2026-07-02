@@ -169,6 +169,6 @@ onMounted(load);
 .chk input { accent-color: #b23a2e; }
 .msg.err { color: var(--seal); font-size: 0.82rem; margin-top: 0.7rem; font-weight: 600; }
 .pacts { display: flex; gap: 0.6rem; margin-top: 1.2rem; }
-.save { height: 42px; padding: 0 1.3rem; border-radius: 10px; font-weight: 700; color: #fdefe2; background: linear-gradient(180deg, #bd4133, var(--seal) 55%, #9c2c22); border: 1px solid #8e2a20; }
+.save { height: 42px; padding: 0 1.3rem; border-radius: 10px; font-weight: 700; color: #fdefe2; background: var(--seal-grad); border: 1px solid #8e2a20; }
 .cancel { height: 42px; padding: 0 1.1rem; border-radius: 10px; font-weight: 600; color: #6f6455; background: #f4ead6; border: 1px solid #ddceb0; }
 </style>

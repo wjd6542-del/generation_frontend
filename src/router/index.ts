@@ -16,7 +16,6 @@ import SearchView from "@/pages/genealogy/SearchView.vue";
 import MyPage from "@/pages/mypage/MyPage.vue";
 import SettingsView from "@/pages/settings/SettingsView.vue";
 import KinshipView from "@/pages/kinship/KinshipView.vue";
-import BoardIndexView from "@/pages/board/BoardIndexView.vue";
 import BoardView from "@/pages/board/BoardView.vue";
 import PostDetailView from "@/pages/board/PostDetailView.vue";
 import PostEditView from "@/pages/board/PostEditView.vue";
@@ -41,7 +40,6 @@ export const router = createRouter({
             { path: "tree", component: GenealogyTreeView, meta: { auth: true, title: "계보도" } },
             { path: "search", component: SearchView, meta: { auth: true, title: "인물 검색" } },
             { path: "kinship", component: KinshipView, meta: { auth: true, title: "촌수 확인" } },
-            { path: "board", component: BoardIndexView, meta: { auth: true, title: "게시판" } },
             { path: "board/:slug", component: BoardView, meta: { auth: true, title: "게시판" } },
             { path: "board/:slug/write", component: PostEditView, meta: { auth: true, title: "글쓰기" } },
             { path: "post/:id", component: PostDetailView, meta: { auth: true, title: "게시글" } },

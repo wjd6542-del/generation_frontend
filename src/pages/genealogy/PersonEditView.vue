@@ -128,6 +128,8 @@ const props = defineProps({
   presetGen: [Number, String],
   spouseOf: [Number, String],
   presetLineage: [String, Number, Boolean],
+  presetGender: String,
+  presetBranchId: [Number, String],
 });
 const emit = defineEmits(["saved"]);
 const route = useRoute();
@@ -164,7 +166,14 @@ function applyQueryPrefill() {
   const lineage = props.presetLineage ?? q.lineage;
   if (fatherId) form.father_id = Number(fatherId);
   if (gen) form.generation = Number(gen);
-  if (spOf) { spouseOf.value = Number(spOf); form.is_lineage = false; }
+  if (props.presetBranchId) form.branch_id = Number(props.presetBranchId); // 자녀=부모 파 상속
+  if (spOf) {
+    spouseOf.value = Number(spOf);
+    form.is_lineage = false;
+    // 배우자는 구성원과 반대 성별로 자동 설정
+    if (props.presetGender) form.gender = props.presetGender;
+    else genealogyApi.personGet(Number(spOf)).then((m) => { form.gender = m.gender === "M" ? "F" : "M"; }).catch(() => {});
+  }
   if (lineage === "0" || lineage === 0 || lineage === false) form.is_lineage = false;
 }
 

@@ -2,7 +2,7 @@
   <div class="bview">
     <header class="phead">
       <div>
-        <router-link to="/board" class="back"><i class="fa-solid fa-chevron-left"></i> 게시판</router-link>
+        <p class="eyebrow">연생 · 게시판</p>
         <h1 class="ttl">{{ board?.name }}</h1>
         <p v-if="board?.description" class="desc">{{ board.description }}</p>
       </div>
@@ -117,7 +117,8 @@ watch(slug, loadBoard);
 .phead { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 1.1rem; gap: 1rem; }
 .back { font-size: 0.78rem; color: #857a68; text-decoration: none; }
 .back:hover { color: var(--seal); }
-.ttl { font-family: "Noto Serif KR", serif; font-size: 1.6rem; font-weight: 700; color: var(--ink); margin-top: 0.3rem; }
+.eyebrow { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.2em; color: var(--seal); }
+.ttl { font-family: "Noto Serif KR", serif; font-size: 1.6rem; font-weight: 700; color: var(--ink); margin-top: 0.25rem; }
 .desc { font-size: 0.85rem; color: #857a68; margin-top: 0.2rem; }
 .write {
   flex-shrink: 0; height: 40px; padding: 0 1.1rem; border-radius: 10px; display: inline-flex; align-items: center; gap: 0.4rem;

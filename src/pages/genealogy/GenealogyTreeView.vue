@@ -162,7 +162,7 @@ function resetView() {
 function onNodeClick(params) {
   const d = params?.data;
   if (!d || d.person_id === null) { selected.value = null; return; }
-  selected.value = { id: d.person_id, name: d.member_name, generation: d.generation };
+  selected.value = { id: d.person_id, name: d.member_name, generation: d.generation, gender: d.gender, branch_id: d.branch_id };
 }
 function go(path) { router.push(path); }
 
@@ -185,6 +185,7 @@ function addChild() {
     modal: true,
     presetFatherId: s.id,
     presetGen: s.generation ? s.generation + 1 : undefined,
+    presetBranchId: s.branch_id ?? undefined, // 부모 파 자동 상속
     onSaved: () => { modal.closeModal(); loadTree(); },
   }, "xl");
 }
@@ -194,6 +195,7 @@ function addSpouse() {
     modal: true,
     spouseOf: s.id,
     presetLineage: "0",
+    presetGender: s.gender === "M" ? "F" : "M", // 반대 성별 자동
     onSaved: () => { modal.closeModal(); loadTree(); },
   }, "xl");
 }

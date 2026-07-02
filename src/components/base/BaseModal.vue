@@ -3,18 +3,18 @@
     <div
       v-for="(entry, index) in modal.stack"
       :key="index"
-      class="fixed inset-0 flex items-center justify-center bg-black/40"
+      class="fixed inset-0 flex items-center justify-center bg-[#1b1714]/45 backdrop-blur-[2px]"
       :style="{ zIndex: 200 + index * 10 }"
     >
       <div
-        class="relative bg-white rounded-xl shadow-xl w-full mx-4 max-h-[90vh] overflow-hidden flex flex-col"
+        class="relative bg-[#fffdf7] rounded-2xl shadow-[0_24px_60px_rgba(50,36,14,0.28)] ring-1 ring-[#e6d9bd] w-full mx-4 max-h-[90vh] overflow-hidden flex flex-col"
         :class="sizeClass(entry.size)"
       >
         <!-- 공용 닫기 버튼 (우측 상단) -->
         <button
           type="button"
           @click="modal.closeModal()"
-          class="absolute top-2.5 right-2.5 z-10 w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition"
+          class="absolute top-2.5 right-2.5 z-10 w-8 h-8 flex items-center justify-center rounded-lg text-[#a2957f] hover:bg-[#efe6d2] hover:text-[#b23a2e] transition"
           aria-label="닫기"
         >
           <i class="fa-solid fa-xmark text-base"></i>

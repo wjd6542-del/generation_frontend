@@ -14,7 +14,7 @@
       </div>
     </header>
 
-    <article class="body">{{ post.content }}</article>
+    <article class="body prose" v-html="post.content"></article>
 
     <!-- 이미지 -->
     <div v-if="images.length" class="gallery">
@@ -125,7 +125,13 @@ watch(() => route.params.id, (id) => { if (id) load(id); });
 .acts { margin-left: auto; display: flex; gap: 0.35rem; }
 .mini { height: 28px; padding: 0 0.6rem; border-radius: 7px; font-size: 0.76rem; font-weight: 600; color: #6f6455; background: #f4ead6; border: 1px solid #ddceb0; text-decoration: none; display: inline-flex; align-items: center; }
 .mini.danger { color: var(--seal); }
-.body { padding: 1.4rem 0; font-size: 0.98rem; line-height: 1.75; color: #2a241d; white-space: pre-wrap; min-height: 80px; }
+.body { padding: 1.4rem 0; font-size: 0.98rem; line-height: 1.75; color: #2a241d; min-height: 80px; }
+.prose :deep(h2) { font-family: "Noto Serif KR", serif; font-size: 1.3rem; font-weight: 700; margin: 1rem 0 0.4rem; color: var(--ink); }
+.prose :deep(p) { margin: 0.5rem 0; }
+.prose :deep(blockquote) { border-left: 3px solid var(--seal); margin: 0.6rem 0; padding: 0.3rem 1rem; color: #6b5f4b; background: #f7f0df; border-radius: 0 8px 8px 0; }
+.prose :deep(ul), .prose :deep(ol) { padding-left: 1.5rem; margin: 0.5rem 0; }
+.prose :deep(a) { color: var(--seal); text-decoration: underline; }
+.prose :deep(img) { max-width: 100%; border-radius: 8px; margin: 0.5rem 0; }
 
 .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.6rem; margin-bottom: 1rem; }
 .gitem { display: block; border-radius: 10px; overflow: hidden; border: 1px solid #e6d9bd; }

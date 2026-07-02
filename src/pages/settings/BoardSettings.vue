@@ -5,8 +5,13 @@
       <button class="add" @click="openNew">+ 게시판 추가</button>
     </div>
 
+    <p class="hint">↑↓ 버튼으로 게시판 노출 순서를 바꿀 수 있습니다. 사이드 메뉴에도 이 순서로 표시됩니다.</p>
     <ul class="list">
-      <li v-for="b in boards" :key="b.id" class="row">
+      <li v-for="(b, i) in boards" :key="b.id" class="row">
+        <div class="order">
+          <button class="ord" :disabled="i === 0 || reordering" title="위로" @click="move(i, -1)"><i class="fa-solid fa-chevron-up"></i></button>
+          <button class="ord" :disabled="i === boards.length - 1 || reordering" title="아래로" @click="move(i, 1)"><i class="fa-solid fa-chevron-down"></i></button>
+        </div>
         <div class="rinfo">
           <span class="bn">{{ b.name }}</span>
           <code class="slug">/{{ b.slug }}</code>
@@ -75,19 +80,40 @@ function lv(l) { return l === "ADMIN" ? "관리자" : l === "MEMBER" ? "회원" 
 const showForm = ref(false);
 const editing = ref(false);
 const saving = ref(false);
+const reordering = ref(false);
 const msg = ref("");
-const form = reactive({ id: null, name: "", slug: "", description: "", read_level: "ALL", write_level: "MEMBER", allow_comment: true, allow_upload: true, is_active: true });
+const form = reactive({ id: null, name: "", slug: "", description: "", read_level: "ALL", write_level: "MEMBER", allow_comment: true, allow_upload: true, sort: 0, is_active: true });
+
+function toBody(b) {
+  return { id: b.id, name: b.name, slug: b.slug, description: b.description || "", read_level: b.read_level, write_level: b.write_level, allow_comment: b.allow_comment, allow_upload: b.allow_upload, sort: b.sort ?? 0, is_active: b.is_active };
+}
 
 async function load() { boards.value = await boardApi.listAll(); }
 function openNew() {
   editing.value = false;
-  Object.assign(form, { id: null, name: "", slug: "", description: "", read_level: "ALL", write_level: "MEMBER", allow_comment: true, allow_upload: true, is_active: true });
+  Object.assign(form, { id: null, name: "", slug: "", description: "", read_level: "ALL", write_level: "MEMBER", allow_comment: true, allow_upload: true, sort: boards.value.length, is_active: true });
   msg.value = ""; showForm.value = true;
 }
 function openEdit(b) {
   editing.value = true;
-  Object.assign(form, { id: b.id, name: b.name, slug: b.slug, description: b.description || "", read_level: b.read_level, write_level: b.write_level, allow_comment: b.allow_comment, allow_upload: b.allow_upload, is_active: b.is_active });
+  Object.assign(form, { id: b.id, name: b.name, slug: b.slug, description: b.description || "", read_level: b.read_level, write_level: b.write_level, allow_comment: b.allow_comment, allow_upload: b.allow_upload, sort: b.sort ?? 0, is_active: b.is_active });
   msg.value = ""; showForm.value = true;
+}
+async function move(idx, dir) {
+  const j = idx + dir;
+  if (reordering.value || j < 0 || j >= boards.value.length) return;
+  reordering.value = true;
+  const arr = [...boards.value];
+  [arr[idx], arr[j]] = [arr[j], arr[idx]];
+  boards.value = arr; // 낙관적 반영
+  try {
+    // 순서대로 sort 값 재부여 후 변경분만 저장
+    await Promise.all(arr.map((b, i) => (b.sort ?? 0) !== i ? boardApi.save({ ...toBody(b), sort: i }) : null).filter(Boolean));
+    await load();
+  } catch (e) {
+    toast.error(e?.message || "순서 변경 실패");
+    await load();
+  } finally { reordering.value = false; }
 }
 async function submit() {
   msg.value = ""; saving.value = true;
@@ -113,8 +139,13 @@ onMounted(load);
 .h { font-family: "Noto Serif KR", serif; font-weight: 700; color: var(--ink); }
 .c { color: var(--seal); margin-left: 0.25rem; }
 .add { height: 36px; padding: 0 0.9rem; border-radius: 9px; font-weight: 700; font-size: 0.82rem; color: #fdefe2; background: var(--seal); border: 1px solid #8e2a20; }
+.hint { font-size: 0.76rem; color: #948872; margin-bottom: 0.7rem; }
 .list { display: flex; flex-direction: column; gap: 0.5rem; }
 .row { display: flex; align-items: center; gap: 0.8rem; padding: 0.8rem 1rem; background: #fffdf7; border: 1px solid #e6d9bd; border-radius: 12px; flex-wrap: wrap; }
+.order { display: flex; flex-direction: column; gap: 2px; }
+.ord { width: 24px; height: 18px; display: flex; align-items: center; justify-content: center; border-radius: 5px; font-size: 0.66rem; color: #8a7d68; background: #f4ead6; border: 1px solid #ddceb0; }
+.ord:hover:not(:disabled) { color: var(--seal); background: #ece0c6; }
+.ord:disabled { opacity: 0.35; cursor: default; }
 .rinfo { display: flex; align-items: center; gap: 0.5rem; }
 .bn { font-weight: 700; color: var(--ink); }
 .slug { font-size: 0.75rem; color: #a2957f; }

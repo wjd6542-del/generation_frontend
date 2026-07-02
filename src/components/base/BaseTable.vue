@@ -1,14 +1,14 @@
 ﻿<template>
-  <div class="bg-white border border-gray-200 rounded-lg">
+  <div class="bg-[#fffdf7] border border-[#e6d9bd] rounded-xl overflow-hidden">
     <div class="overflow-x-auto">
       <table class="w-full text-sm border-collapse">
         <!-- HEADER -->
 
-        <thead class="bg-gray-100">
+        <thead class="bg-[#f4ead6] text-[#6b5f4b]">
           <tr>
             <th
               v-if="selectable"
-              class="border border-gray-300 w-10 text-center"
+              class="border border-[#e6d9bd] w-10 text-center"
             >
               <input
                 type="checkbox"
@@ -21,7 +21,7 @@
             <th
               v-for="col in columns"
               :key="col.key"
-              class="border border-gray-300 px-3 py-2 font-medium select-none"
+              class="border border-[#e6d9bd] px-3 py-2 font-semibold select-none"
               :class="[
                 col.thClass,
                 alignClass(col, 'center'),
@@ -41,7 +41,7 @@
                     {{ sortOrder === "asc" ? "▲" : "▼" }}
                   </span>
 
-                  <span v-else class="text-gray-300"> ⇅ </span>
+                  <span v-else class="text-[#c3b596]"> ⇅ </span>
                 </span>
               </div>
             </th>
@@ -63,7 +63,7 @@
           <tr v-else-if="!displayRows.length">
             <td
               :colspan="columns.length + (selectable ? 1 : 0)"
-              class="text-center py-8 text-gray-400"
+              class="text-center py-8 text-[#a2957f]"
             >
               데이터가 없습니다
             </td>
@@ -72,12 +72,12 @@
           <tr
             v-for="row in displayRows"
             :key="row[rowKey]"
-            class="hover:bg-gray-50"
+            class="hover:bg-[#f7f0df] transition-colors"
             @click="rowClick(row)"
           >
             <td
               v-if="selectable"
-              class="border border-gray-200 text-center"
+              class="border border-[#efe6d2] text-center"
               @click.stop
             >
               <input
@@ -90,7 +90,7 @@
             <td
               v-for="col in columns"
               :key="col.key"
-              class="border border-gray-200 px-3 py-2"
+              class="border border-[#efe6d2] px-3 py-2 text-[color:var(--ink-soft)]"
               :class="[col.tdClass, alignClass(col)]"
               :style="{
                 width: col.width,
@@ -110,7 +110,7 @@
 
               <template v-else-if="col.type === 'button'">
                 <button
-                  class="px-3 py-1.5 bg-green-500 text-white rounded-md text-sm hover:bg-green-600"
+                  class="px-3 py-1.5 bg-[#b23a2e] text-white rounded-md text-sm hover:bg-[#9c2c22]"
                 >
                   {{ col.label }}
                 </button>
@@ -131,7 +131,7 @@
           <tr>
             <td
               :colspan="columns.length + (selectable ? 1 : 0)"
-              class="border-t px-4 py-3 bg-gray-50"
+              class="border-t border-[#e6d9bd] px-4 py-3 bg-[#f7f0df] text-[#6b5f4b]"
             >
               <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
                 <!-- page size -->
@@ -140,7 +140,7 @@
                   <select
                     v-model.number="localPageSize"
                     @change="changePageSize"
-                    class="border rounded px-2 py-1"
+                    class="border border-[#cdbf9f] rounded px-2 py-1 bg-[#fffef9]"
                   >
                     <option
                       v-for="size in pageSizeOptions"
@@ -154,30 +154,30 @@
 
                 <!-- pagination -->
                 <div class="flex items-center gap-2 flex-wrap">
-                  <div class="flex border rounded overflow-hidden text-sm">
+                  <div class="flex border border-[#cdbf9f] rounded overflow-hidden text-sm">
                     <button
-                      class="px-2 py-1 border-r bg-white hover:bg-gray-100 disabled:opacity-40"
+                      class="px-2 py-1 border-r border-[#e6d9bd] bg-[#fffdf7] hover:bg-[#efe6d2] disabled:opacity-40"
                       :disabled="page === 1"
                       @click="changePage(1)"
                     >
                       처음
                     </button>
                     <button
-                      class="px-2 py-1 border-r bg-white hover:bg-gray-100 disabled:opacity-40"
+                      class="px-2 py-1 border-r border-[#e6d9bd] bg-[#fffdf7] hover:bg-[#efe6d2] disabled:opacity-40"
                       :disabled="page === 1"
                       @click="changePage(page - 1)"
                     >
                       이전
                     </button>
                     <button
-                      class="px-2 py-1 border-r bg-white hover:bg-gray-100 disabled:opacity-40"
+                      class="px-2 py-1 border-r border-[#e6d9bd] bg-[#fffdf7] hover:bg-[#efe6d2] disabled:opacity-40"
                       :disabled="page >= totalPages"
                       @click="changePage(page + 1)"
                     >
                       다음
                     </button>
                     <button
-                      class="px-2 py-1 bg-white hover:bg-gray-100 disabled:opacity-40"
+                      class="px-2 py-1 bg-[#fffdf7] hover:bg-[#efe6d2] disabled:opacity-40"
                       :disabled="page >= totalPages"
                       @click="changePage(totalPages)"
                     >
@@ -189,13 +189,13 @@
                     <input
                       type="number"
                       v-model.number="inputPage"
-                      class="w-14 text-center border rounded px-2 py-1"
+                      class="w-14 text-center border border-[#cdbf9f] rounded px-2 py-1 bg-[#fffef9]"
                       :min="1"
                       :max="totalPages"
                       @keyup.enter="applyPage"
                       @blur="applyPage"
                     />
-                    <span class="text-gray-500 whitespace-nowrap">
+                    <span class="text-[#8a7d68] whitespace-nowrap">
                       / {{ totalPages }}
                     </span>
                   </div>

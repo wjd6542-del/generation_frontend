@@ -7,7 +7,7 @@
 
     <form class="card" @submit.prevent="submit">
       <input v-model="form.title" class="title" placeholder="제목" />
-      <textarea v-model="form.content" class="content" rows="12" placeholder="내용을 입력하세요"></textarea>
+      <RichEditor v-model="form.content" :upload="!!board?.allow_upload" placeholder="내용을 입력하세요" />
 
       <div v-if="board?.allow_upload" class="uploads">
         <label class="ubtn">
@@ -45,6 +45,7 @@ import { useRoute, useRouter } from "vue-router";
 import { useToast } from "vue-toastification";
 import { useAuthStore } from "@/stores/auth";
 import { boardApi, mediaUrl } from "@/api/board";
+import RichEditor from "@/components/base/RichEditor.vue";
 
 const route = useRoute();
 const router = useRouter();

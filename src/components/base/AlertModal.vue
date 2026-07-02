@@ -2,16 +2,16 @@
   <teleport to="body">
     <div
       v-if="visible"
-      class="fixed inset-0 z-[300] flex items-center justify-center bg-black/40"
+      class="fixed inset-0 z-[300] flex items-center justify-center bg-[#1b1714]/45 backdrop-blur-[2px]"
       @click="onBackdropClick"
     >
       <div
-        class="w-[380px] rounded-xl bg-white shadow-2xl overflow-hidden"
+        class="w-[380px] rounded-2xl bg-[#fffdf7] ring-1 ring-[#e6d9bd] shadow-[0_24px_60px_rgba(50,36,14,0.28)] overflow-hidden"
         @click.stop
       >
         <!-- 헤더 -->
         <div
-          class="flex items-center gap-3 px-4 py-3 border-b"
+          class="flex items-center gap-3 px-4 py-3 border-b border-[#efe6d2]"
           :class="theme.headerBg"
         >
           <div
@@ -27,28 +27,28 @@
             >
               {{ variantLabel }}
             </div>
-            <div class="text-sm font-bold text-slate-800 truncate">
+            <div class="text-sm font-bold text-[color:var(--ink)] truncate">
               {{ title }}
             </div>
           </div>
         </div>
 
         <!-- 내용 -->
-        <div class="px-4 py-4 text-[13px] text-slate-700 whitespace-pre-line">
+        <div class="px-4 py-4 text-[13px] text-[#4b4235] whitespace-pre-line">
           {{ message }}
         </div>
 
         <!-- 버튼 -->
-        <div class="flex justify-end gap-2 px-4 py-3 border-t bg-slate-50/60">
+        <div class="flex justify-end gap-2 px-4 py-3 border-t border-[#efe6d2] bg-[#f7f0df]/70">
           <button
             v-if="type === 'confirm'"
-            class="h-[32px] px-4 rounded-md text-xs font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-100"
+            class="h-[32px] px-4 rounded-lg text-xs font-semibold text-[#6f6455] bg-[#f4ead6] border border-[#ddceb0] hover:bg-[#ece0c6]"
             @click="emit('cancel')"
           >
             취소
           </button>
           <button
-            class="h-[32px] px-4 rounded-md text-xs font-bold text-white shadow-sm"
+            class="h-[32px] px-4 rounded-lg text-xs font-bold text-white shadow-sm"
             :class="theme.okBtn"
             @click="emit('ok')"
           >
@@ -92,10 +92,10 @@ const VARIANT_THEMES: Record<Variant, {
 }> = {
   info: {
     icon: "fa-circle-info",
-    iconWrap: "bg-blue-500 shadow-md shadow-blue-500/30",
-    headerBg: "bg-blue-50/60",
-    label: "text-blue-600",
-    okBtn: "bg-blue-600 hover:bg-blue-700",
+    iconWrap: "bg-[#a9852f] shadow-md shadow-[#a9852f]/30",
+    headerBg: "bg-[#f7f0df]/70",
+    label: "text-[#8a6c1f]",
+    okBtn: "bg-[#9a7729] hover:bg-[#86671f]",
   },
   warning: {
     icon: "fa-triangle-exclamation",

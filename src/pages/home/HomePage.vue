@@ -64,7 +64,7 @@
           <span class="dot">·</span><span>{{ fmt(modalPost.created_at) }}</span>
           <span class="dot">·</span><span>조회 {{ modalPost.view_count }}</span>
         </div>
-        <div class="pcontent">{{ modalPost.content }}</div>
+        <div class="pcontent prose" v-html="modalPost.content"></div>
         <div v-if="modalImages.length" class="pgallery">
           <a v-for="a in modalImages" :key="a.id" :href="mediaUrl(a.path)" target="_blank">
             <img :src="mediaUrl(a.path)" :alt="a.filename" />
@@ -239,7 +239,12 @@ onMounted(async () => {
 .ptitle { font-family: "Noto Serif KR", serif; font-size: 1.35rem; font-weight: 700; color: var(--ink); margin-top: 0.3rem; }
 .pmeta { display: flex; gap: 0.4rem; align-items: center; margin-top: 0.5rem; font-size: 0.8rem; color: #948872; padding-bottom: 0.9rem; border-bottom: 1px solid #e6d9bd; }
 .pmeta .dot { color: #cabb9f; }
-.pcontent { padding: 1.1rem 0; font-size: 0.95rem; line-height: 1.75; color: #2a241d; white-space: pre-wrap; }
+.pcontent { padding: 1.1rem 0; font-size: 0.95rem; line-height: 1.75; color: #2a241d; }
+.prose :deep(h2) { font-family: "Noto Serif KR", serif; font-size: 1.2rem; font-weight: 700; margin: 0.8rem 0 0.3rem; }
+.prose :deep(blockquote) { border-left: 3px solid var(--seal); margin: 0.5rem 0; padding: 0.25rem 0.9rem; color: #6b5f4b; background: #f7f0df; border-radius: 0 8px 8px 0; }
+.prose :deep(ul), .prose :deep(ol) { padding-left: 1.4rem; margin: 0.4rem 0; }
+.prose :deep(a) { color: var(--seal); text-decoration: underline; }
+.prose :deep(img) { max-width: 100%; border-radius: 8px; margin: 0.4rem 0; }
 .pgallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 0.5rem; margin-bottom: 0.5rem; }
 .pgallery img { width: 100%; height: 110px; object-fit: cover; border-radius: 10px; border: 1px solid #e6d9bd; }
 .pfull { display: inline-block; margin-top: 0.6rem; font-size: 0.84rem; font-weight: 600; color: var(--seal); text-decoration: none; }

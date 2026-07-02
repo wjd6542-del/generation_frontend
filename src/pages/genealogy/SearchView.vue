@@ -45,17 +45,28 @@
       </table>
     </div>
 
-    <div v-if="total > size" class="pager">
-      <button class="pg" :disabled="page <= 1" @click="goPage(page - 1)"><i class="fa-solid fa-chevron-left"></i></button>
-      <button
-        v-for="p in pageWindow"
-        :key="p"
-        class="pg num"
-        :class="{ on: p === page }"
-        @click="goPage(p)"
-      >{{ p }}</button>
-      <button class="pg" :disabled="page >= totalPages" @click="goPage(page + 1)"><i class="fa-solid fa-chevron-right"></i></button>
-      <span class="pinfo">{{ page }} / {{ totalPages }} 페이지</span>
+    <div v-if="rows.length" class="footbar">
+      <label class="psize">
+        페이지당
+        <select v-model.number="size" class="psel" @change="onSizeChange">
+          <option :value="20">20개</option>
+          <option :value="50">50개</option>
+          <option :value="100">100개</option>
+        </select>
+      </label>
+
+      <div v-if="totalPages > 1" class="pager">
+        <button class="pg" :disabled="page <= 1" @click="goPage(page - 1)"><i class="fa-solid fa-chevron-left"></i></button>
+        <button
+          v-for="p in pageWindow"
+          :key="p"
+          class="pg num"
+          :class="{ on: p === page }"
+          @click="goPage(p)"
+        >{{ p }}</button>
+        <button class="pg" :disabled="page >= totalPages" @click="goPage(page + 1)"><i class="fa-solid fa-chevron-right"></i></button>
+        <span class="pinfo">{{ page }} / {{ totalPages }} 페이지</span>
+      </div>
     </div>
   </div>
 </template>
@@ -75,10 +86,10 @@ const q = reactive({ name: "", generation: null });
 const rows = ref([]);
 const total = ref(0);
 const page = ref(1);
-const size = 20;
+const size = ref(20);
 const loading = ref(false);
 
-const totalPages = computed(() => Math.max(1, Math.ceil(total.value / size)));
+const totalPages = computed(() => Math.max(1, Math.ceil(total.value / size.value)));
 const pageWindow = computed(() => {
   const win = 5;
   let start = Math.max(1, page.value - Math.floor(win / 2));
@@ -96,7 +107,7 @@ async function load() {
       name: q.name || undefined,
       generation: q.generation ?? undefined,
       page: page.value,
-      size,
+      size: size.value,
     });
     rows.value = res.rows || [];
     total.value = res.total || 0;
@@ -105,6 +116,7 @@ async function load() {
   }
 }
 function onSearch() { page.value = 1; load(); }
+function onSizeChange() { page.value = 1; load(); }
 function goPage(p) {
   if (p < 1 || p > totalPages.value || p === page.value) return;
   page.value = p;
@@ -184,7 +196,14 @@ onMounted(load);
 }
 .del:hover { background: rgba(178, 58, 46, 0.12); color: var(--seal); }
 
-.pager { display: flex; align-items: center; gap: 0.3rem; justify-content: center; margin-top: 1.1rem; }
+.footbar { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; margin-top: 1.1rem; flex-wrap: wrap; }
+.psize { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.8rem; color: #857a68; }
+.psel {
+  height: 34px; padding: 0 0.55rem; border-radius: 8px; font-size: 0.82rem; font-weight: 600; color: #6f6455;
+  background: #fffdf7; border: 1px solid #ddceb0; outline: none; cursor: pointer;
+}
+.psel:focus { border-color: var(--seal); box-shadow: 0 0 0 3px rgba(178, 58, 46, 0.13); }
+.pager { display: flex; align-items: center; gap: 0.3rem; justify-content: center; margin-left: auto; }
 .pg {
   min-width: 34px; height: 34px; padding: 0 0.5rem; border-radius: 8px;
   font-size: 0.85rem; font-weight: 600; color: #6f6455; background: #fffdf7; border: 1px solid #ddceb0;

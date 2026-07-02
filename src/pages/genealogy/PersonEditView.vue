@@ -15,8 +15,8 @@
             <label class="lbl">성별</label>
             <SearchSelect v-model="form.gender" :options="genderOptions" />
           </div>
-          <BaseInput v-model.number="form.generation" label="대손(代孫)" type="number" placeholder="시조 기준 몇 대손" />
-          <BaseInput v-model.number="form.sib_order" label="형제 순서" type="number" />
+          <BaseInput v-if="form.is_lineage" v-model.number="form.generation" label="대손(代孫)" type="number" placeholder="시조 기준 몇 대손" />
+          <BaseInput v-if="form.is_lineage" v-model.number="form.sib_order" label="형제 순서" type="number" />
           <label class="fld toggle">
             <span class="lbl">부계 구성원</span>
             <span class="sw" :class="{ on: form.is_lineage }" @click="form.is_lineage = !form.is_lineage">
@@ -27,7 +27,7 @@
         </div>
       </div>
 
-      <div class="sec">
+      <div v-if="form.is_lineage" class="sec">
         <h2 class="sh">계보</h2>
         <div class="grid">
           <div class="fld">
@@ -178,6 +178,11 @@ async function onSave() {
   msg.value = ""; msgErr.value = false;
   try {
     const body = { ...form };
+    // 배우자(비계보)는 계보 필드를 비운다
+    if (!body.is_lineage) {
+      body.father_id = null; body.mother_id = null; body.branch_id = null;
+      body.generation = null; body.sib_order = 0;
+    }
     for (const k of ["father_id", "mother_id", "branch_id"]) {
       body[k] = body[k] === "" || body[k] == null ? null : Number(body[k]);
     }

@@ -2,123 +2,140 @@
   <div class="home">
     <section class="hero">
       <div class="hero-txt">
-        <p class="eyebrow">연생 · 連生 — 대를 잇다</p>
-        <h1 class="ttl">{{ greeting }},<br />{{ auth.user?.name || auth.user?.username }} 님</h1>
-        <p class="sub">종중·문중의 계보를 잇고 기록합니다. 아래에서 시작하세요.</p>
+        <p class="eyebrow">연생 — 대를 잇다</p>
+        <h1 class="ttl">어서 오세요,<br />{{ auth.user?.name || auth.user?.username }} 님</h1>
+        <p class="sub">종중·문중의 계보를 잇고 기록합니다.</p>
       </div>
       <div class="hero-seal" aria-hidden="true">連<b>生</b></div>
     </section>
 
+    <!-- 공지사항 -->
+    <section class="notice">
+      <div class="nhead">
+        <h2 class="nt"><i class="fa-solid fa-bullhorn"></i> 공지사항</h2>
+        <router-link v-if="noticeBoard" :to="`/board/${noticeBoard.slug}`" class="more">전체보기 ›</router-link>
+      </div>
+      <ul class="nlist">
+        <li v-for="p in notices" :key="p.id" class="nitem" @click="openPost(p.id)">
+          <span v-if="p.is_notice" class="pin">공지</span>
+          <span class="npt">{{ p.title }}</span>
+          <span class="nau">{{ p.author }}</span>
+          <span class="ndate">{{ fmt(p.created_at) }}</span>
+        </li>
+        <li v-if="!notices.length" class="nempty">등록된 공지가 없습니다.</li>
+      </ul>
+    </section>
+
     <div class="quick">
-      <RouterLink to="/tree" class="qcard">
-        <i class="fa-solid fa-sitemap"></i>
-        <span class="qt">계보도</span>
-        <span class="qd">시조 중심으로 세대를 펼쳐 봅니다</span>
-      </RouterLink>
-      <RouterLink to="/search" class="qcard">
-        <i class="fa-solid fa-magnifying-glass"></i>
-        <span class="qt">인물 검색</span>
-        <span class="qd">이름·세대로 인물을 찾습니다</span>
-      </RouterLink>
-      <RouterLink to="/person/new" class="qcard">
-        <i class="fa-solid fa-user-plus"></i>
-        <span class="qt">인물 등록</span>
-        <span class="qd">새 인물과 배우자를 기록합니다</span>
-      </RouterLink>
-      <RouterLink to="/mypage" class="qcard">
-        <i class="fa-solid fa-id-card"></i>
-        <span class="qt">마이페이지</span>
-        <span class="qd">계정 정보와 비밀번호 관리</span>
-      </RouterLink>
+      <router-link to="/tree" class="qcard"><i class="fa-solid fa-sitemap"></i><span class="qt">계보도</span></router-link>
+      <router-link to="/search" class="qcard"><i class="fa-solid fa-magnifying-glass"></i><span class="qt">인물 검색</span></router-link>
+      <router-link to="/board" class="qcard"><i class="fa-solid fa-clipboard-list"></i><span class="qt">게시판</span></router-link>
+      <router-link to="/kinship" class="qcard"><i class="fa-solid fa-diagram-project"></i><span class="qt">촌수 확인</span></router-link>
+    </div>
+
+    <!-- 공지 상세 모달 -->
+    <div v-if="modalPost" class="pmodal" @click.self="modalPost = null">
+      <div class="pbox">
+        <button class="pclose" @click="modalPost = null"><i class="fa-solid fa-xmark"></i></button>
+        <p class="peyebrow">공지사항</p>
+        <h3 class="ptitle">{{ modalPost.title }}</h3>
+        <div class="pmeta">
+          <span>{{ modalPost.user?.name || modalPost.user?.username || "-" }}</span>
+          <span class="dot">·</span><span>{{ fmt(modalPost.created_at) }}</span>
+          <span class="dot">·</span><span>조회 {{ modalPost.view_count }}</span>
+        </div>
+        <div class="pcontent">{{ modalPost.content }}</div>
+        <div v-if="modalImages.length" class="pgallery">
+          <a v-for="a in modalImages" :key="a.id" :href="mediaUrl(a.path)" target="_blank">
+            <img :src="mediaUrl(a.path)" :alt="a.filename" />
+          </a>
+        </div>
+        <router-link :to="`/post/${modalPost.id}`" class="pfull">게시판에서 열기 ›</router-link>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 // @ts-nocheck
-import { computed } from "vue";
+import { ref, computed, onMounted } from "vue";
 import { useAuthStore } from "@/stores/auth";
+import { boardApi, mediaUrl } from "@/api/board";
 
 const auth = useAuthStore();
-const greeting = computed(() => "어서 오세요");
+const noticeBoard = ref(null);
+const notices = ref([]);
+const modalPost = ref(null);
+const modalImages = computed(() => (modalPost.value?.attachments || []).filter((a) => a.is_image));
+
+function fmt(d) {
+  if (!d) return "";
+  const t = new Date(d);
+  return `${t.getFullYear()}.${String(t.getMonth() + 1).padStart(2, "0")}.${String(t.getDate()).padStart(2, "0")}`;
+}
+
+async function openPost(id) {
+  try { modalPost.value = await boardApi.postGet(id); } catch (e) { /* noop */ }
+}
+
+onMounted(async () => {
+  try {
+    noticeBoard.value = await boardApi.get("notice");
+    const res = await boardApi.postList(noticeBoard.value.id, null, 5);
+    notices.value = [...(res.notices || []), ...(res.rows || [])].slice(0, 5);
+  } catch (e) {
+    // 공지 게시판이 없으면 조용히 넘어감
+  }
+});
 </script>
 
 <style scoped>
 .home { max-width: 980px; margin: 0 auto; }
 .hero {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 2rem 2.2rem;
-  border-radius: 18px;
-  color: #efe6d2;
-  overflow: hidden;
-  background:
-    radial-gradient(120% 120% at 90% 0%, #322a22 0%, transparent 55%),
-    linear-gradient(150deg, #241f1a 0%, var(--ink) 70%);
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 1.8rem 2.2rem; border-radius: 18px; color: #efe6d2; overflow: hidden;
+  background: radial-gradient(120% 120% at 90% 0%, #322a22 0%, transparent 55%), linear-gradient(150deg, #241f1a 0%, var(--ink) 70%);
   box-shadow: 0 14px 34px rgba(20, 16, 13, 0.22);
 }
 .eyebrow { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.2em; color: #e0836f; }
-.ttl {
-  margin-top: 0.55rem;
-  font-family: "Noto Serif KR", serif;
-  font-size: 1.9rem;
-  font-weight: 700;
-  line-height: 1.25;
-  color: #f4ebd7;
-}
-.sub { margin-top: 0.7rem; font-size: 0.92rem; color: rgba(233, 221, 194, 0.62); }
-.hero-seal {
-  flex-shrink: 0;
-  width: 108px;
-  height: 108px;
-  display: grid;
-  place-items: center;
-  border-radius: 18px;
-  font-family: "Noto Serif KR", serif;
-  font-weight: 900;
-  font-size: 2rem;
-  letter-spacing: -2px;
-  color: #ffefe0;
-  background: linear-gradient(145deg, #c24334, var(--seal) 55%, #97281f);
-  box-shadow: inset 0 0 0 3px rgba(255, 236, 214, 0.8), 0 10px 24px rgba(120, 26, 20, 0.4);
-  transform: rotate(-5deg);
-}
+.ttl { margin-top: 0.5rem; font-family: "Noto Serif KR", serif; font-size: 1.7rem; font-weight: 700; line-height: 1.25; color: #f4ebd7; }
+.sub { margin-top: 0.6rem; font-size: 0.9rem; color: rgba(233, 221, 194, 0.62); }
+.hero-seal { flex-shrink: 0; width: 98px; height: 98px; display: grid; place-items: center; border-radius: 18px; font-family: "Noto Serif KR", serif; font-weight: 900; font-size: 1.9rem; letter-spacing: -2px; color: #ffefe0; background: linear-gradient(145deg, #c24334, var(--seal) 55%, #97281f); box-shadow: inset 0 0 0 3px rgba(255, 236, 214, 0.8), 0 10px 24px rgba(120, 26, 20, 0.4); transform: rotate(-5deg); }
 .hero-seal b { display: block; margin-top: -6px; }
 
-.quick {
-  margin-top: 1.25rem;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0.9rem;
-}
-@media (max-width: 820px) { .quick { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 460px) { .quick { grid-template-columns: 1fr; } }
-.qcard {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  padding: 1.1rem;
-  border-radius: 14px;
-  background: #fffdf7;
-  border: 1px solid #e6d9bd;
-  text-decoration: none;
-  transition: transform 0.12s, box-shadow 0.15s, border-color 0.15s;
-}
-.qcard:hover {
-  transform: translateY(-2px);
-  border-color: #d9b7a2;
-  box-shadow: 0 10px 22px rgba(120, 92, 42, 0.12);
-}
-.qcard i {
-  font-size: 1.1rem;
-  color: var(--seal);
-  width: 34px; height: 34px;
-  display: grid; place-items: center;
-  border-radius: 9px;
-  background: rgba(178, 58, 46, 0.09);
-}
-.qt { font-family: "Noto Serif KR", serif; font-weight: 700; font-size: 1.02rem; color: var(--ink); }
-.qd { font-size: 0.78rem; color: #857a68; }
+.notice { margin-top: 1.25rem; background: #fffdf7; border: 1px solid #e6d9bd; border-radius: 16px; padding: 1.2rem 1.3rem; }
+.nhead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.7rem; }
+.nt { font-family: "Noto Serif KR", serif; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 0.5rem; }
+.nt i { color: var(--seal); font-size: 0.9rem; }
+.more { font-size: 0.8rem; color: #857a68; text-decoration: none; }
+.more:hover { color: var(--seal); }
+.nlist { display: flex; flex-direction: column; }
+.nitem { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.2rem; border-bottom: 1px solid #efe6d2; cursor: pointer; font-size: 0.9rem; }
+.nitem:last-child { border-bottom: none; }
+.nitem:hover .npt { color: var(--seal); }
+.pin { font-size: 0.66rem; font-weight: 700; color: var(--seal); background: rgba(178, 58, 46, 0.1); padding: 0.05rem 0.4rem; border-radius: 999px; }
+.npt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font-weight: 600; }
+.nau { color: #948872; font-size: 0.8rem; }
+.ndate { color: #a2957f; font-size: 0.78rem; }
+.nempty { color: #a2957f; font-size: 0.86rem; padding: 0.8rem 0.2rem; }
+
+.quick { margin-top: 1.25rem; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.9rem; }
+@media (max-width: 640px) { .quick { grid-template-columns: repeat(2, 1fr); } }
+.qcard { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding: 1.1rem; border-radius: 14px; background: #fffdf7; border: 1px solid #e6d9bd; text-decoration: none; transition: transform 0.12s, box-shadow 0.15s; }
+.qcard:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(120, 92, 42, 0.12); }
+.qcard i { font-size: 1.15rem; color: var(--seal); }
+.qt { font-family: "Noto Serif KR", serif; font-weight: 700; font-size: 0.95rem; color: var(--ink); }
+
+.pmodal { position: fixed; inset: 0; z-index: 220; background: rgba(20, 16, 13, 0.5); display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.pbox { position: relative; width: 560px; max-width: 100%; max-height: 85vh; overflow-y: auto; background: #fffdf7; border: 1px solid #e6d9bd; border-radius: 18px; padding: 1.6rem; box-shadow: 0 24px 60px rgba(20, 16, 13, 0.4); }
+.pclose { position: absolute; top: 1rem; right: 1rem; width: 34px; height: 34px; border-radius: 9px; color: #857a68; }
+.pclose:hover { background: #efe6d2; color: var(--ink); }
+.peyebrow { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.15em; color: var(--seal); }
+.ptitle { font-family: "Noto Serif KR", serif; font-size: 1.35rem; font-weight: 700; color: var(--ink); margin-top: 0.3rem; }
+.pmeta { display: flex; gap: 0.4rem; align-items: center; margin-top: 0.5rem; font-size: 0.8rem; color: #948872; padding-bottom: 0.9rem; border-bottom: 1px solid #e6d9bd; }
+.pmeta .dot { color: #cabb9f; }
+.pcontent { padding: 1.1rem 0; font-size: 0.95rem; line-height: 1.75; color: #2a241d; white-space: pre-wrap; }
+.pgallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 0.5rem; margin-bottom: 0.5rem; }
+.pgallery img { width: 100%; height: 110px; object-fit: cover; border-radius: 10px; border: 1px solid #e6d9bd; }
+.pfull { display: inline-block; margin-top: 0.6rem; font-size: 0.84rem; font-weight: 600; color: var(--seal); text-decoration: none; }
 </style>

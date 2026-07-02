@@ -2,10 +2,10 @@
   <div class="treepage">
     <div class="toolbar">
       <div class="lookup">
-        <BaseInput v-model="lookup" label="중심 인물" placeholder="예: 김시조" @keyup.enter="onLookup" />
+        <BaseInput v-model="lookup" label="인물 검색(강조)" placeholder="이름 입력" @keyup.enter="onLookup" />
       </div>
-      <button class="btn primary" @click="onLookup">중심 이동</button>
-      <button class="btn" @click="reload">새로고침</button>
+      <button class="btn primary" @click="onLookup">검색·강조</button>
+      <button class="btn" @click="resetView">초기화</button>
       <span class="gen">전체 계보 · {{ store.subtree.nodes.length }}명</span>
       <span v-if="store.loading" class="loading">불러오는 중…</span>
       <span class="hint">노드를 클릭해 인물을 선택하세요 · 휠로 확대, 드래그로 이동</span>
@@ -55,6 +55,7 @@ const router = useRouter();
 const toast = useToast();
 const lookup = ref("");
 const selected = ref(null);
+const highlightId = ref(null);
 
 function spouseText(d) {
   if (!d.spouses?.length) return "";
@@ -82,7 +83,7 @@ const option = computed(() => {
     series: [
       {
         type: "tree",
-        data: toEchartsTree(store.subtree.nodes, store.subtree.edges, store.centerId),
+        data: toEchartsTree(store.subtree.nodes, store.subtree.edges, store.centerId, highlightId.value),
         top: "8%",
         bottom: "10%",
         left: "6%",
@@ -132,12 +133,25 @@ const option = computed(() => {
 async function loadFor(id) {
   try { await store.loadSubtree(Number(id)); } catch (e) { toast.error(e?.message || "트리를 불러오지 못했습니다."); }
 }
+// 검색 → 중심이동 없이 강조만
 async function onLookup() {
   if (!lookup.value.trim()) return;
   const res = await genealogyApi.personList({ name: lookup.value.trim(), size: 1 });
   if (!res.rows?.length) { toast.warning("인물을 찾지 못했습니다."); return; }
+  const p = res.rows[0];
+  if (!store.subtree.nodes.some((n) => n.id === p.id)) {
+    toast.info(`${p.name} 님은 현재 계보에 표시되지 않습니다.`);
+  }
+  highlightId.value = p.id;
+}
+
+// 초기화: 강조·검색어 해제 + 기본 중심으로
+function resetView() {
+  highlightId.value = null;
   selected.value = null;
-  router.replace({ path: "/tree", query: { center: res.rows[0].id } }); loadFor(res.rows[0].id);
+  lookup.value = "";
+  router.replace({ path: "/tree" });
+  pickDefaultCenter();
 }
 
 // 노드 클릭 → 선택(중심 이동은 액션바에서 명시적으로)

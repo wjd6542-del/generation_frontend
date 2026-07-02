@@ -1,6 +1,6 @@
 // @ts-nocheck
 /** 백엔드 {nodes,edges} → echarts tree series data(단일 루트 배열). 루트 = 부모가 노드 집합에 없는 노드. */
-export function toEchartsTree(nodes, edges, centerId) {
+export function toEchartsTree(nodes, edges, centerId, highlightId = null) {
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const childrenOf = new Map();
   const hasParentInSet = new Set();
@@ -27,6 +27,15 @@ export function toEchartsTree(nodes, edges, centerId) {
     shadowColor: "rgba(178,58,46,0.28)",
     shadowOffsetY: 3,
   };
+  const HIGHLIGHT = {
+    color: "#fff6df",
+    borderColor: "#d99a00",
+    borderWidth: 3,
+    borderRadius: 9,
+    shadowBlur: 24,
+    shadowColor: "rgba(217,154,0,0.7)",
+    shadowOffsetY: 0,
+  };
   const build = (id) => {
     const n = byId.get(id);
     const kids = (childrenOf.get(id) || []).filter((cid) => byId.has(cid)).map(build);
@@ -37,7 +46,7 @@ export function toEchartsTree(nodes, edges, centerId) {
       generation: n.generation,
       spouses: n.spouses || [],
       has_more_children: n.has_more_children,
-      itemStyle: n.id === centerId ? CENTER : CARD,
+      itemStyle: n.id === highlightId ? HIGHLIGHT : n.id === centerId ? CENTER : CARD,
       children: kids,
     };
   };

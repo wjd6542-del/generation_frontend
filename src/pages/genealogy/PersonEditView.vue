@@ -57,6 +57,26 @@
         </div>
       </div>
 
+      <div class="sec">
+        <h2 class="sh">주소 · 묘소 <span class="opt">(선택)</span></h2>
+        <div class="grid">
+          <div class="fld col2 addr">
+            <label class="lbl">주소</label>
+            <div class="addr-row">
+              <input v-model="form.address" class="ta addr-in" placeholder="주소 검색으로 입력" />
+              <button type="button" class="find" @click="openPostcode('address')">주소 검색</button>
+            </div>
+          </div>
+          <div class="fld col2 addr">
+            <label class="lbl">묘소</label>
+            <div class="addr-row">
+              <input v-model="form.tomb" class="ta addr-in" placeholder="주소 검색 또는 직접 입력" />
+              <button type="button" class="find" @click="openPostcode('tomb')">주소 검색</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="actions">
         <button type="submit" class="btn primary">{{ isNew ? "등록" : "저장" }}</button>
         <router-link v-if="!isNew" :to="`/person/${id}`" class="btn ghost">상세 보기</router-link>
@@ -86,6 +106,8 @@
       </div>
       <p class="tip">목록에 없으면 먼저 '인물 등록'(부계 구성원 해제)으로 배우자를 만드세요.</p>
     </section>
+
+    <DaumPostcodeModal v-model="postcodeOpen" @select="applyAddress" />
   </div>
 </template>
 
@@ -96,6 +118,7 @@ import { useRoute, useRouter } from "vue-router";
 import { useToast } from "vue-toastification";
 import BaseInput from "@/components/base/BaseInput.vue";
 import SearchSelect from "@/components/base/SearchSelect.vue";
+import DaumPostcodeModal from "@/components/base/DaumPostcodeModal.vue";
 import { genealogyApi } from "@/api/genealogy";
 
 const route = useRoute();
@@ -111,8 +134,12 @@ const branchOptions = ref([]);
 const form = reactive({
   clan_id: 1, name: "", name_hanja: "", gender: "M", is_lineage: true,
   generation: null, father_id: null, mother_id: null, branch_id: null, sib_order: 0,
-  birth_year: null, death_year: null, bio: "",
+  birth_year: null, death_year: null, bio: "", address: "", tomb: "",
 });
+const postcodeOpen = ref(false);
+const postcodeTarget = ref("address");
+function openPostcode(target) { postcodeTarget.value = target; postcodeOpen.value = true; }
+function applyAddress(res) { form[postcodeTarget.value] = res.address; }
 const msg = ref(""); const msgErr = ref(false);
 const marriages = ref([]);
 const newSpouse = reactive({ spouse_id: null, order: 1, type: "" });
@@ -143,7 +170,7 @@ async function loadPerson() {
   Object.assign(form, {
     clan_id: p.clan_id, name: p.name, name_hanja: p.name_hanja, gender: p.gender, is_lineage: p.is_lineage,
     generation: p.generation, father_id: p.father_id, mother_id: p.mother_id, branch_id: p.branch_id, sib_order: p.sib_order,
-    birth_year: p.birth_year, death_year: p.death_year, bio: p.bio,
+    birth_year: p.birth_year, death_year: p.death_year, bio: p.bio, address: p.address || "", tomb: p.tomb || "",
   });
   marriages.value = await genealogyApi.marriageListByMember(Number(id.value));
 }
@@ -227,6 +254,11 @@ watch(() => route.params.id, loadPerson);
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 .ta:focus { border-color: var(--seal); box-shadow: 0 0 0 3px rgba(178, 58, 46, 0.13); }
+.opt { font-size: 0.72rem; font-weight: 500; color: #a2957f; }
+.addr-row { display: flex; gap: 0.5rem; }
+.addr-in { flex: 1; height: 42px; }
+.find { flex-shrink: 0; height: 42px; padding: 0 0.9rem; border-radius: 9px; font-size: 0.82rem; font-weight: 600; color: #6f6455; background: #f4ead6; border: 1px solid #ddceb0; }
+.find:hover { background: #ece0c6; }
 
 /* 토글 */
 .toggle { display: flex; align-items: center; gap: 0.6rem; }

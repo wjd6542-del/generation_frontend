@@ -18,6 +18,7 @@
         <dt class="text-gray-500">파(派)</dt><dd>{{ person.branch?.name || '-' }}</dd>
         <dt class="text-gray-500">생년</dt><dd>{{ person.birth_year || '-' }}</dd>
         <dt class="text-gray-500">몰년(사망년)</dt><dd>{{ person.death_year || '-' }}</dd>
+        <dt class="text-gray-500">주소</dt><dd>{{ person.address || '-' }}</dd>
         <dt class="text-gray-500">묘소</dt><dd>{{ person.tomb || '-' }}</dd>
       </dl>
       <p v-if="person.bio" class="mt-2 text-sm whitespace-pre-wrap">{{ person.bio }}</p>

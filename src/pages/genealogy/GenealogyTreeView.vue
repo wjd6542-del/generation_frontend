@@ -6,13 +6,14 @@
       </div>
       <button class="btn primary" @click="onLookup">검색·강조</button>
       <button class="btn" @click="resetView">초기화</button>
+      <button class="btn" @click="toggleOrient"><i class="fa-solid" :class="orient === 'TB' ? 'fa-arrows-left-right' : 'fa-arrows-up-down'"></i> {{ orient === 'TB' ? '가로 보기' : '세로 보기' }}</button>
       <span class="gen">{{ store.centerId ? "루트 보기" : "전체 계보" }} · {{ store.subtree.nodes.length }}명</span>
       <span v-if="store.loading" class="loading">불러오는 중…</span>
       <span class="hint">노드를 클릭해 인물을 선택 · 휠로 확대, 드래그로 이동</span>
     </div>
 
     <div class="canvas">
-      <v-chart v-if="option" :option="option" autoresize class="chart" @click="onNodeClick" />
+      <v-chart v-if="option" :key="orient" :option="option" autoresize class="chart" @click="onNodeClick" />
       <div v-else class="empty">
         <div class="empty-seal">族譜</div>
         <p>등록된 인물이 없습니다.</p>
@@ -61,6 +62,9 @@ const toast = useToast();
 const lookup = ref("");
 const selected = ref(null);
 const highlightId = ref(null);
+const orient = ref("TB"); // 트리 방향: TB(세로) | LR(가로)
+
+function toggleOrient() { orient.value = orient.value === "TB" ? "LR" : "TB"; }
 
 function spouseText(d) {
   if (!d.spouses?.length) return "";
@@ -89,38 +93,45 @@ const option = computed(() => {
       {
         type: "tree",
         data: toEchartsTree(store.subtree.nodes, store.subtree.edges, store.centerId, highlightId.value),
-        top: "8%", bottom: "10%", left: "6%", right: "6%",
-        layout: "orthogonal", orient: "TB",
-        edgeShape: "polyline", edgeForkPosition: "63%",
+        top: orient.value === "TB" ? "8%" : "5%",
+        bottom: orient.value === "TB" ? "10%" : "6%",
+        left: orient.value === "TB" ? "6%" : "9%",
+        right: orient.value === "TB" ? "6%" : "12%",
+        layout: "orthogonal", orient: orient.value,
+        edgeShape: "polyline", edgeForkPosition: "58%",
         roam: true, initialTreeDepth: -1, expandAndCollapse: false,
         symbol: "roundRect",
         symbolSize: (v, p) => {
           const d = p.data;
-          const nameW = (d.member_name?.length || 2) * 17 + 34;
+          const genW = d.generation ? 44 : 0;
+          const nameW = (d.member_name?.length || 2) * 18 + 44 + genW;
           const sp = spouseText(d);
           const spW = sp ? sp.length * 11.5 + 30 : 0;
-          const w = Math.min(272, Math.max(118, nameW, spW));
-          return [w, sp ? 60 : 44];
+          const w = Math.min(280, Math.max(126, nameW, spW));
+          return [w, sp ? 60 : 46];
         },
         label: {
           position: "inside",
           formatter: (p) => {
             const d = p.data;
-            if (d.person_id === null) return "{root|족보}";
-            const g = d.generation ? `{g| ${d.generation}대손}` : "";
+            if (d.person_id === null) return "{root|族譜}";
+            const g = d.generation ? ` {g|${d.generation}대손}` : "";
             const m = `{m|${d.member_name}}${g}`;
             const sp = spouseText(d);
             return sp ? `${m}\n{sp|${sp}}` : m;
           },
           rich: {
-            root: { fontFamily: "Noto Serif KR", fontWeight: 700, fontSize: 15, color: "#efe6d2" },
+            root: { fontFamily: "Noto Serif KR", fontWeight: 900, fontSize: 16, color: "#efe6d2", letterSpacing: 2 },
             m: { fontFamily: "Noto Serif KR", fontWeight: 700, fontSize: 15, color: "#1b1714", lineHeight: 22 },
-            g: { fontSize: 10, color: "#a9852f", fontWeight: 700 },
+            g: {
+              fontSize: 10, color: "#8a6c1f", fontWeight: 700,
+              backgroundColor: "rgba(169,133,47,0.15)", padding: [2, 5, 2, 5], borderRadius: 6, lineHeight: 15,
+            },
             sp: { fontSize: 11.5, color: "#9c6b60", lineHeight: 17 },
           },
         },
-        lineStyle: { color: "#cbb894", width: 1.4, curveness: 0 },
-        emphasis: { focus: "relative", itemStyle: { shadowBlur: 18, shadowColor: "rgba(178,58,46,0.3)" } },
+        lineStyle: { color: "#c8b58c", width: 1.5, curveness: 0 },
+        emphasis: { focus: "relative", itemStyle: { shadowBlur: 20, shadowColor: "rgba(178,58,46,0.32)" }, lineStyle: { color: "#b23a2e", width: 2 } },
         animationDuration: 450,
         animationDurationUpdate: 500,
       },

@@ -29,13 +29,15 @@
     <div class="quick">
       <router-link to="/tree" class="qcard"><i class="fa-solid fa-sitemap"></i><span class="qt">계보도</span></router-link>
       <router-link to="/search" class="qcard"><i class="fa-solid fa-magnifying-glass"></i><span class="qt">인물 검색</span></router-link>
-      <router-link to="/board" class="qcard"><i class="fa-solid fa-clipboard-list"></i><span class="qt">게시판</span></router-link>
+      <router-link :to="noticeBoard ? `/board/${noticeBoard.slug}` : '/board/notice'" class="qcard"><i class="fa-solid fa-clipboard-list"></i><span class="qt">게시판</span></router-link>
       <router-link to="/kinship" class="qcard"><i class="fa-solid fa-diagram-project"></i><span class="qt">촌수 확인</span></router-link>
     </div>
 
     <!-- 물방울: 우리 종중 사람들 -->
     <section class="dropfield">
-      <p class="dcap">우리 종중 사람들 <span>· 남 파랑 / 여 빨강</span></p>
+      <p class="dcap">우리 종중 사람들
+        <span class="leg"><i class="sw m"></i>남 <i class="sw f"></i>여</span>
+      </p>
       <div class="banner">
         <div class="drops" aria-hidden="true">
           <div
@@ -150,14 +152,18 @@ onMounted(async () => {
 /* 물방울 영역 (맨 아래) */
 .dropfield { margin-top: 1.25rem; }
 .dcap { font-family: "Noto Serif KR", serif; font-weight: 700; color: var(--ink); margin-bottom: 0.6rem; }
-.dcap span { font-family: "Noto Sans KR"; font-weight: 500; font-size: 0.78rem; color: #948872; }
+.dcap .leg { display: inline-flex; align-items: center; gap: 0.3rem; margin-left: 0.5rem; font-family: "Noto Sans KR"; font-weight: 600; font-size: 0.76rem; color: #948872; vertical-align: 2px; }
+.dcap .sw { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(233, 214, 168, 0.5); }
+.dcap .sw.m { background: #2e4756; }
+.dcap .sw.f { background: var(--seal); }
+.dcap .sw.f { margin-left: 0.35rem; }
 .banner {
   position: relative;
   height: 300px;
   border-radius: 18px;
   overflow: hidden;
   background: radial-gradient(120% 90% at 80% -10%, #2b2620 0%, transparent 55%), linear-gradient(160deg, #221d18 0%, var(--ink) 75%);
-  box-shadow: 0 14px 34px rgba(20, 16, 13, 0.22);
+  box-shadow: 0 14px 34px rgba(20, 16, 13, 0.22), inset 0 0 0 1px rgba(169, 133, 47, 0.22);
 }
 .dnone { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(233, 221, 194, 0.4); font-size: 0.9rem; }
 .drops { position: absolute; inset: 0; pointer-events: none; }
@@ -170,24 +176,27 @@ onMounted(async () => {
   animation-iteration-count: infinite;
   will-change: transform;
 }
-/* .bead = 원형 (남 파랑 / 여 빨강) */
+/* .bead = 인장(印章) 원반 (남 청먹 / 여 인장홍) */
 .bead {
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  box-shadow: inset 0 3px 7px rgba(255, 255, 255, 0.45), inset 0 -4px 8px rgba(0, 0, 0, 0.15);
-  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.28));
+  box-shadow:
+    inset 0 0 0 1.5px rgba(233, 214, 168, 0.28), /* 금박 림 */
+    inset 0 2px 6px rgba(255, 255, 255, 0.1),
+    0 5px 13px rgba(0, 0, 0, 0.32);
 }
 .bead span {
   white-space: nowrap;
-  color: #fff;
+  font-family: "Noto Serif KR", serif;
+  color: #f4ebd7;
   font-weight: 700;
   letter-spacing: -0.02em;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.38);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
 }
-.bead.m { background: radial-gradient(circle at 34% 30%, #accdf0 0%, #5488c4 55%, #34639b 100%); }
-.bead.f { background: radial-gradient(circle at 34% 30%, #f2a89b 0%, #cf5142 55%, #a02b22 100%); }
+.bead.m { background: radial-gradient(circle at 38% 32%, #3f5f73 0%, #2e4756 58%, #22384a 100%); }
+.bead.f { background: radial-gradient(circle at 38% 32%, #c24334 0%, var(--seal) 56%, #8e2a20 100%); }
 .drop.m { background: radial-gradient(circle at 38% 28%, #7db0e6, #3f6ea5 60%, #2c5386); }
 .drop.f { background: radial-gradient(circle at 38% 28%, #e88a7c, #c0392b 58%, #9c2c22); }
 @keyframes fall {

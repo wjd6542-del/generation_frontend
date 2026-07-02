@@ -169,12 +169,12 @@ onMounted(async () => {
 }
 /* .bead = 실제 물방울(위 뾰족·아래 둥근 눈물방울) — clip-path 로 정확히 */
 .bead {
-  width: 62px;
-  height: 80px;
+  width: 64px;
+  height: 88px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding-top: 20px; /* 텍스트를 둥근 아래쪽 배부분으로 */
+  padding-top: 22px; /* 텍스트를 둥근 아래쪽 배부분으로 */
   color: #fff;
   font-weight: 700;
   letter-spacing: -0.02em;

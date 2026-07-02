@@ -4,7 +4,6 @@
       <div class="mark" aria-hidden="true">連<b>生</b></div>
       <div v-if="open" class="word">
         <span class="ko">연생</span>
-        <span class="en">連生 · 族譜</span>
       </div>
     </div>
 
@@ -44,6 +43,7 @@ const menus = [
   { label: "계보도", to: "/tree", icon: "fa-sitemap" },
   { label: "인물 검색", to: "/search", icon: "fa-magnifying-glass" },
   { label: "촌수 확인", to: "/kinship", icon: "fa-diagram-project" },
+  { label: "게시판", to: "/board", icon: "fa-clipboard-list" },
   { label: "인물 등록", to: "/person/new", icon: "fa-user-plus" },
   { label: "마이페이지", to: "/mypage", icon: "fa-id-card" },
   { label: "설정", to: "/settings", icon: "fa-gear" },

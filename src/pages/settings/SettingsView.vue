@@ -34,11 +34,13 @@ import { ref, computed, markRaw } from "vue";
 import BranchSettings from "@/pages/settings/BranchSettings.vue";
 import ClanSettings from "@/pages/settings/ClanSettings.vue";
 import AccountSettings from "@/pages/settings/AccountSettings.vue";
+import BoardSettings from "@/pages/settings/BoardSettings.vue";
 
 // 탭 정의 — 항목은 여기 추가하면 된다 (comp/disabled)
 const tabs = [
   { key: "clan", label: "종중 정보", icon: "fa-landmark", comp: markRaw(ClanSettings), desc: "이 족보의 종중명(성씨)·본관 등 기본 정보를 관리합니다." },
   { key: "branch", label: "파(派) 관리", icon: "fa-code-branch", comp: markRaw(BranchSettings), desc: "종중의 파(派)를 등록·관리합니다. 인물 등록 시 여기 등록된 파를 선택합니다." },
+  { key: "board", label: "게시판 관리", icon: "fa-clipboard-list", comp: markRaw(BoardSettings), desc: "게시판을 만들고 타입·권한(읽기/쓰기)·댓글·첨부 허용을 설정합니다." },
   { key: "account", label: "계정·권한", icon: "fa-users-gear", comp: markRaw(AccountSettings), desc: "계정을 만들고 역할별 권한을 지정합니다." },
 ];
 

@@ -168,7 +168,8 @@ function reload() { if (store.centerId) loadFor(store.centerId); }
 
 // 기본 중심 인물: 쿼리 center → 없으면 DB의 첫 인물(가장 낮은 대손)
 async function pickDefaultCenter() {
-  const res = await genealogyApi.personList({ size: 1 });
+  // 배우자(비계보)는 중심이 될 수 없음 → 부계 구성원 중 최상단
+  const res = await genealogyApi.personList({ is_lineage: true, size: 1 });
   if (res.rows?.length) {
     router.replace({ path: "/tree", query: { center: res.rows[0].id } });
     loadFor(res.rows[0].id);
